@@ -2,6 +2,7 @@
 title: "ObjectMapper는 단순 JSON 변환기가 아니었다 — Jackson, 리플렉션, 동시성"
 description: "Tour API 응답을 DTO로 파싱하는 단위 테스트를 짜다가 들여다본 ObjectMapper. Jackson의 계층 구조, treeToValue에 .class를 넘기는 이유(타입 소거)까지 정리했습니다."
 date: 2026-06-20
+worked: "2026-06"
 tags: [Java, 단위 테스트, Jackson]
 series: "[Heat Trip] 프로젝트 리펙토링"
 seriesOrder: 6

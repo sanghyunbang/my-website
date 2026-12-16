@@ -2,6 +2,7 @@
 title: "경로를 구간으로 나눠 저장하기 — 두 저장소를 postId 하나로 이었을 때 남은 틈"
 description: "OREUM의 큐레이션 글은 등산 경로를 지점과 길 구간으로 나눠, 구간마다 설명과 사진을 붙입니다. 글은 MySQL에, 구간과 좌표는 MongoDB에 두고 postId로 이었습니다. 지도 위에 경로를 다시 그리기까지의 구조와, 세 저장소에 나눠 쓰면서 묶지 못한 틈을 적었습니다."
 date: 2026-12-16
+worked: "2025-06"
 tags: [OREUM, MongoDB, MySQL, GeoJSON, React, Kakao Maps]
 series: "OREUM 설계 노트"
 seriesOrder: 2

@@ -2,6 +2,7 @@
 title: "공공데이터 5만 곳을 쓸 수 있게 — 관광공사 장소를 모으고, 다듬고, 카카오로 맞춰 본 기록"
 description: "HeatTrip의 추천과 탐색은 관광공사 장소 약 5만 곳 위에서 돕니다. 지역 목록 API를 받아 저장하는 데서 시작해, 길이와 날짜와 분류 코드를 화면에 맞게 다듬고, 카카오 로컬 API로 링크와 좌표를 맞춰 붙인 과정입니다. 확인한 것과 남은 빈틈도 함께 적었습니다."
 date: 2026-12-16
+worked: "2025-08"
 tags: [HeatTrip, 공공데이터, 데이터 수집, Spring Boot, Kakao API]
 series: "HeatTrip 설계 노트"
 seriesOrder: 2

@@ -11,6 +11,8 @@ interface Props {
   description: string;
   date: Date;
   series?: string;
+  updated?: Date;
+  worked?: string;
   seriesOrder?: number;
   tags?: string[];
   canonicalUrl?: string;
@@ -22,11 +24,15 @@ const {
   date,
   series,
   seriesOrder,
+  updated,
+  worked,
   tags,
   canonicalUrl,
   toc = [],
 } = Astro.props;
 const dateStr = date.toISOString().slice(0, 10);
+const dot = (d: Date) => d.toISOString().slice(0, 10).replace(/-/g, '. ');
+const workedLabel = worked ? `${Number(worked.slice(0, 4))}년 ${Number(worked.slice(5, 7))}월 작업` : '';
 // 제목에 ' — '가 있으면 뒤를 부제로 작게 보인다(2026-12-16: 제목이 너무 크다는 지적)
 const [mainTitle, ...restTitle] = title.split(' — ');
 const subTitle = restTitle.join(' — ');
@@ -43,16 +49,13 @@ const hasToc = toc.length >= 3;
       >
         ← Blog
       </a>
-      <div class="mt-6 flex flex-wrap items-center gap-2 font-mono text-sm text-muted">
-        <time datetime={dateStr}>{dateStr}</time>
+      <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-sm text-muted">
         {series && (
-          <>
-            <span class="text-line-strong">·</span>
-            <span class="text-accent-ink">
-              {series}{seriesOrder ? ` #${seriesOrder}` : ''}
-            </span>
-          </>
+          <span class="text-accent-ink">{series}{seriesOrder ? ` ${seriesOrder}편` : ''}</span>
         )}
+        {workedLabel && <span>{workedLabel}</span>}
+        <span>작성 <time datetime={dateStr}>{dot(date)}</time></span>
+        {updated && <span>수정 <time datetime={updated.toISOString().slice(0, 10)}>{dot(updated)}</time></span>}
       </div>
       <h1 class="display mt-4 text-[1.7rem] leading-snug text-ink sm:text-[2.1rem]">{mainTitle}</h1>
       {subTitle && <p class="mt-2 text-lg font-semibold leading-snug text-ink-soft sm:text-xl">{subTitle}</p>}

@@ -8,6 +8,10 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
+    /** 수정일. 있으면 글 머리에 '수정'으로 보인다 */
+    updated: z.coerce.date().optional(),
+    /** 글이 다루는 일을 실제로 한 달(YYYY-MM). 목록 카드와 순서는 이 값을 따른다. 커밋과 PR 날짜로 확인해 적는다 */
+    worked: z.string().regex(/^\d{4}-\d{2}$/).optional(),
     tags: z.array(z.string()).default([]),
     series: z.string().optional(),
     seriesOrder: z.number().optional(),

@@ -2,6 +2,7 @@
 title: "탈퇴 이벤트를 커밋과 함께 남기기 — 회원탈퇴 outbox가 지키는 것과 못 지키는 것"
 description: "회원탈퇴는 DB를 바꾸는 일과 밖에 알리는 일이 함께 일어나야 합니다. 탈퇴 트랜잭션 안에 이벤트 행을 같이 쌓고 스케줄러가 Kafka로 보내는 outbox를 만들었습니다. 같은 메서드에서 다른 방식으로 나간 이벤트와 나란히 놓고, 이 구조가 보장하는 것과 보장하지 않는 것을 적었습니다."
 date: 2026-12-16
+worked: "2026-01"
 tags: [BARO FARM, Outbox, Kafka, Spring, 트랜잭션]
 series: "BARO FARM 설계 노트"
 seriesOrder: 2

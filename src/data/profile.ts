@@ -116,7 +116,7 @@ export const positioning = {
     {
       id: 'zero-to-release',
       title: { ko: '바탕이 없는 일을 출시까지', en: 'From nothing to release' },
-      line: { ko: '범위 정하기부터 출시까지 혼자 끌고 갑니다.', en: 'I carry work from scoping to release on my own.' },
+      line: { ko: '참고할 바탕이 없는 일을 범위 정하기부터 출시까지 혼자 끌고 갔습니다.', en: 'I have carried work with nothing to build on from scoping to release on my own.' },
       evidence: [
         { label: { ko: 'ERP 회계 모듈: 바탕 없이 범위부터', en: 'ERP accounting module: scoped from nothing' }, href: '/projects/erp-accounting' },
         { label: { ko: 'Pawloop: 혼자 만들어 원스토어 출시', en: 'Pawloop: built solo, released on ONE store' }, href: '/projects/pawloop' },
@@ -125,7 +125,7 @@ export const positioning = {
     {
       id: 'spec-to-test',
       title: { ko: '요구사항을 확인할 수 있는 명세로', en: 'Requirements you can check' },
-      line: { ko: '"다 됐다"를 말이 아니라 테스트로 보여 줍니다.', en: 'I show “done” with tests, not words.' },
+      line: { ko: '요구사항을 시험할 수 있는 명세로 바꾸고, "다 됐다"를 테스트로 보여 왔습니다.', en: 'I have turned requirements into testable specs and shown “done” with tests.' },
       evidence: [
         { label: { ko: 'ERP 회계 모듈: 명세 주도 개발과 E2E', en: 'ERP accounting module: spec-driven, E2E' }, href: '/projects/erp-accounting#star-sdd' },
         { label: { ko: 'Pawloop: 테스트 4,363개', en: 'Pawloop: 4,363 tests' }, href: '/projects/pawloop#star-tests' },
@@ -134,7 +134,7 @@ export const positioning = {
     {
       id: 'agents',
       title: { ko: 'AI 에이전트와 일하는 체계', en: 'A working system with AI agents' },
-      line: { ko: '반복 업무는 에이전트와 봇에 맡기고, 규칙과 검증은 직접 합니다.', en: 'Agents and bots take the repetitive work; I own the rules and the checks.' },
+      line: { ko: '여러 AI 에이전트와 봇이 함께 일하는 체계를 짜서 운영하고, 규칙과 검증은 직접 맡았습니다.', en: 'I have designed and run a setup in which several AI agents and bots work together, keeping the rules and checks myself.' },
       evidence: [
         { label: { ko: 'ERP 회계 모듈: 지휘 세션과 개발 레인 셋', en: 'ERP accounting module: a conductor and three lanes' }, href: '/projects/erp-accounting#star-workflow' },
         { label: { ko: 'ERP 회계 모듈: 시험이 곧 안내 영상', en: 'ERP accounting module: tests that double as how-to videos' }, href: '/projects/erp-accounting#star-video' },
@@ -144,7 +144,7 @@ export const positioning = {
     {
       id: 'llm-guards',
       title: { ko: 'LLM 기능에 안전장치를', en: 'Guardrails for LLM features' },
-      line: { ko: '지어낸 값과 비용 폭주를 막습니다.', en: 'I keep made-up values and runaway costs out.' },
+      line: { ko: 'LLM이 지어낸 값이 화면과 계산에 닿지 않게 했습니다.', en: 'I have kept values an LLM made up away from screens and calculations.' },
       evidence: [
         { label: { ko: 'SCOUT: LLM 제안의 근거 검증', en: 'SCOUT: evidence checks on LLM proposals' }, href: '/projects/scout#star-evidence' },
         { label: { ko: 'HeatTrip: 정해 둔 분류 안에서만 고르는 LLM', en: 'HeatTrip: an LLM that only picks fixed categories' }, href: '/projects/heat-trip#star-llm' },
@@ -154,7 +154,7 @@ export const positioning = {
     {
       id: 'integrity',
       title: { ko: '데이터가 어긋나지 않게', en: 'Data that does not drift' },
-      line: { ko: '동시 요청, 서비스 사이 이벤트, 배포 중에도 데이터를 지킵니다.', en: 'I protect data under concurrent requests, across services and during deploys.' },
+      line: { ko: '동시 요청, 서비스 사이 이벤트, 배포 중에도 데이터가 어긋나지 않게 지켜 왔습니다.', en: 'I have kept data consistent under concurrent requests, across services and during deploys.' },
       evidence: [
         { label: { ko: 'ERP 회계 모듈: 동시 확정 교착 해결', en: 'ERP accounting module: concurrent posting deadlock fixed' }, href: '/projects/erp-accounting#star-deadlock' },
         { label: { ko: 'Pawloop: 겹치지 않는 채팅 번호', en: 'Pawloop: chat numbers that never collide' }, href: '/projects/pawloop#star-chat' },

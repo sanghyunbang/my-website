@@ -2,6 +2,7 @@
 title: "LLM 호출을 한 길로 모으기 — 쓰임마다 비용 상한을 원장의 합으로 재고, 그 길 밖에 남은 호출을 세어 본 기록"
 description: "SCOUT 서버에서 LLM을 부르는 기능은 저마다 기록과 비용 상한을 따로 갖고 있었습니다. 호출을 한 길로 모으는 게이트웨이를 세우고, 쓰임마다 하루와 한 달 상한을 원장의 합으로 재게 했습니다. 이 글을 쓰며 호출하는 곳을 모두 찾아 보니, 그 길을 지나는 쓰임은 아직 새 기능 하나뿐이었습니다."
 date: 2026-12-16
+worked: "2026-11"
 tags: [SCOUT, LLM, Kotlin, Spring Boot, PostgreSQL, 비용 관리]
 series: "SCOUT 설계 노트"
 seriesOrder: 3

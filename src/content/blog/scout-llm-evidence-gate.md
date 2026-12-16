@@ -2,6 +2,7 @@
 title: "근거 없는 LLM 제안이 적정가치에 닿지 않게 — 출구를 하나로 두고 근거를 입력에서 확인하기"
 description: "SCOUT에서는 LLM이 계산 가정을 바꾸자는 제안을 낼 수 있습니다. LLM은 근거를 지어낼 수 있어서, 제안이 값에 닿기 전에 출구 하나와 승인 관문을 지나게 했습니다. 근거가 그 종목의 입력 자료에 있는지 보는 검사와, 그 검사가 처음에 놓쳤던 것을 적었습니다."
 date: 2026-12-16
+worked: "2026-09"
 tags: [SCOUT, LLM, Kotlin, Spring Boot, ArchUnit, PostgreSQL]
 series: "SCOUT 설계 노트"
 seriesOrder: 1

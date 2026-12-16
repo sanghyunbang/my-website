@@ -2,6 +2,7 @@
 title: "검색이 전체 스캔을 하지 않게 — 실행 계획에서 count를 찾아 FULLTEXT로 바꾼 기록"
 description: "HeatTrip의 장소 검색은 LIKE 네 개와 상관 서브쿼리로 짜여 있었습니다. 실행 계획을 열어 보니 비용은 목록이 아니라 전체 건수를 세는 count 쿼리에 있었습니다. 검색할 글자를 한 칸에 모으고 FULLTEXT(ngram) 인덱스로 바꾼 과정과, 그 대가로 달라진 검색 결과를 적었습니다."
 date: 2026-12-16
+worked: "2026-03"
 tags: [HeatTrip, MySQL, FULLTEXT, 실행 계획, Spring Boot]
 series: "HeatTrip 설계 노트"
 seriesOrder: 3

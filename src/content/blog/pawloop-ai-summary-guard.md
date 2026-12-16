@@ -2,6 +2,7 @@
 title: "AI 요약에 틀린 숫자가 나가지 않게 — 말은 모델이, 숫자는 규칙이 맡은 주간 산책 요약"
 description: "한 주의 산책 기록을 LLM이 두 문장으로 요약하게 했습니다. 바로 위에는 규칙으로 계산한 요약 카드가 있어서, 모델이 숫자를 지어내거나 낡은 숫자를 말하면 한 화면의 두 카드가 서로 다른 말을 합니다. 지어낸 숫자, 낡은 문장, 틀린 요일을 하나씩 막은 기록입니다."
 date: 2026-12-16
+worked: "2026-09"
 tags: [Pawloop, LLM, Spring AI, Spring Boot, 테스트]
 series: "Pawloop 설계 노트"
 seriesOrder: 5

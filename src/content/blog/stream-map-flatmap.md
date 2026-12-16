@@ -2,6 +2,7 @@
 title: "Stream이 뭐였더라? — map, flatMap, 그리고 메모리 구조까지"
 description: "포트폴리오 프로젝트를 리팩토링하다 만난 Stream 코드. stream/map/flatMap이 무엇인지, List와 무엇이 다른지, 그리고 메모리에는 어떻게 올라가는지까지 파고들어 정리했습니다."
 date: 2026-06-15
+worked: "2026-06"
 tags: [Java, Stream]
 series: "[Heat Trip] 프로젝트 리펙토링"
 seriesOrder: 3

@@ -2,6 +2,7 @@
 title: "지도가 예보 API를 기다리지 않게 — 미리 모아 둔 산악 예보와, 한 번도 돌지 않은 재시도"
 description: "OREUM 지도는 산을 고를 때마다 그 산의 예보를 보여 줘야 했습니다. 화면이 외부 API를 기다리지 않게 예보를 미리 모아 Redis에 두었습니다. 프로젝트가 끝난 뒤 코드를 다시 읽으며, 재시도가 한 번도 돌지 않고 갱신 트리거도 꺼져 있었다는 것을 찾은 기록입니다."
 date: 2026-12-16
+worked: "2025-06"
 tags: [OREUM, Spring Boot, Reactor, WebClient, Redis]
 series: "OREUM 설계 노트"
 seriesOrder: 1
