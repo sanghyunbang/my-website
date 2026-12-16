@@ -5,10 +5,10 @@
 # Period comes from src/data/profile.ts (resumeProjects.scout)
 kind: case
 title: SCOUT
-summary: "A valuation service that shows a stock's fair value as a range and a distribution, using public methodology — Damodaran-style DCF and Monte Carlo simulation. It is a pre-launch solo project. The project is being prepared as a business, so the source code and model parameters are private."
-role: Solo — planning, engine, backend, app, admin console
+summary: "A service that shows a stock's fair value as a range, not a single number. It adds Monte Carlo simulation to a Damodaran-style discounted cash flow (DCF) model to show how far the value moves when the assumptions shift. I am building it alone and it has not launched. It is being prepared as a business, so the source code and model values are not public."
+role: "Solo. Planning, valuation engine, server, app, admin screens"
 tech: [Kotlin, Spring Boot, PostgreSQL, Flyway, Testcontainers, Flutter, React, Next.js]
-highlight: "Per-use daily and monthly cost caps and a call log keep LLM spending in check as features grow, and LLM proposals whose evidence is not in the input data are filtered out before they reach the valuation"
+highlight: "LLM costs are capped per use with a call log as features grow, and LLM proposals whose evidence is not in the input data are filtered out before they can touch the valuation."
 order: 2
 cover: /img/projects/scout/llm-flow.en.svg
 coverWidth: 1200
@@ -24,17 +24,19 @@ star:
     a: "Every AI call goes through a single gateway, with per-use daily and monthly cost caps and a call log; a use case without a cap is never called."
     r: "Spending stays under the caps, and what was spent where is traceable."
   - id: evidence
-    title: "Unfounded proposals never reach the valuation"
-    s: "The LLM reads new filings and proposes changes to assumptions (growth rate and the like)."
-    t: "Made-up evidence must not get into the valuation."
-    a: "A proposal enters the parameter gate only after its evidence is confirmed to be in that stock's input data, and every gate outcome (approve, reject, auto-apply) is recorded."
-    r: "Proposals with made-up evidence are filtered out before they are applied."
+    title: "LLM proposals without evidence never reach the valuation"
+    s: "An LLM reads figures from filings and drafts changes to valuation assumptions, with evidence."
+    t: "A proposal with made-up evidence could not get into the fair value."
+    a: "The LLM only drafts. A draft enters the approval gate only after its evidence is confirmed to be this stock's input data."
+    r: "Proposals with invented evidence are filtered out before the gate, and applying one needs a person's approval."
+    more: "/blog/scout-llm-evidence-gate"
   - id: engine
     title: "One place for the math"
-    s: "The API, app, operations console and web had to share the same calculation."
-    t: "The math must not diverge between screens."
-    a: "The valuation engine (DCF · Monte Carlo) is a pure Kotlin module with no Spring dependency, with the API and screens on top."
-    r: "Every screen uses the same engine's numbers."
+    s: "The app, the web, the admin console and backtest tools all had to use the same valuation math."
+    t: "The calculation could not split into two versions or drift when it was ported from TypeScript."
+    a: "The math lives in a Kotlin module with no Spring that is called only through a port, and the ported math was checked against the TypeScript results."
+    r: "Every screen uses the same engine, and the same input gives the same result."
+    more: "/blog/scout-pure-engine"
   - id: discipline
     title: "One more pause before an impulse buy"
     s: "Rushing to buy as the price rises is a common mistake."
@@ -48,21 +50,21 @@ import Gallery from '../../../components/Gallery.astro';
 ## App screens
 
 <Gallery
-  caption="App run against a local seeded database (Flutter web build, Korean UI) · stock names, prices, fair values, gaps and scenario theses are masked"
+  caption="App run against a local seeded database (Flutter web build, Korean UI). Stock names, prices, fair values, gaps and scenario theses are masked"
   cols={3}
   ratio="739/1600"
   frameBg="#0d1210"
   position="top"
   images={[
-    { src: '/img/projects/scout/app-home.webp', alt: "App home: entry points for buy review, sell review and a calm-down check, plus macro indicators (snapshot), today's mood signal and the watchlist's gap to fair value (masked).", caption: '1 · App home', width: 1018, height: 1600 },
-    { src: '/img/projects/scout/app-report.webp', alt: 'Stock report (PRO, simple mode): pick a scenario on a bear-to-bull ladder.', caption: '2 · Stock report', width: 872, height: 1600 },
-    { src: '/img/projects/scout/app-fomo-intervention.webp', alt: 'Buy review: when the price is above fair value, the app pauses the user with three self-check questions about urgency, paying above fair value and following others’ pace.', caption: '3 · Buy review', width: 739, height: 1600 },
+    { src: '/img/projects/scout/app-home.webp', alt: "App home: entry points for buy review, sell review and a calm-down check, plus macro indicators (snapshot), today's mood signal and the watchlist's gap to fair value (masked).", caption: '1, App home', width: 1018, height: 1600 },
+    { src: '/img/projects/scout/app-report.webp', alt: 'Stock report (PRO, simple mode): pick a scenario on a bear-to-bull ladder.', caption: '2, Stock report', width: 872, height: 1600 },
+    { src: '/img/projects/scout/app-fomo-intervention.webp', alt: 'Buy review: when the price is above fair value, the app pauses the user with three self-check questions about urgency, paying above fair value and following others’ pace.', caption: '3, Buy review', width: 739, height: 1600 },
   ]}
 />
 
 ## What I can bring to your team
-- **I add LLM features and take responsibility for their cost and accuracy.**
-- **I understand the finance domain.** On top of a business and economics degree and the Certified Investment Manager license, I designed a valuation service myself.
+- I add LLM features and take responsibility for their cost and accuracy.
+- I understand the finance domain. I studied business and economics, hold the Certified Investment Manager license, and designed a valuation service myself.
 
 ---
 

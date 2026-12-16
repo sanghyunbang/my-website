@@ -15,11 +15,11 @@
 #   (it stays in the bold paragraph and the request-path figure); two key commits per scope row (the rest in the closing line); Kafka arrows dashed.
 kind: case
 title: BARO FARM
-summary: "A five-person team project (Programmers Dev Course): a farm-to-table produce marketplace built as a Spring Cloud MSA. My part was the auth boundary — the member/auth service, the gateway's authentication and authorization filters, the OPA policy and its bundle service, and propagation of user and seller status changes. It went as far as the final presentation demo (2026-01-27) with no production use, and the design is described as of that point. At the presentation the policy allowed by default, and on main today the OPA authorization filter is no longer on the routes."
-role: Backend (team of 5) — member/auth service, gateway auth filters, OPA policy and bundle service, user- and seller-status propagation
-period: 2025.11.29–2026.01.27 team project (semi & final) · 2026.02 module cleanup (team repo main) · 2026.03 personal branch (not merged)
-tech: [Spring Cloud Gateway, Spring Security · JWT, OPA (Rego), Kafka, Redis, Resilience4j, Java 21 · Spring Boot 3.5, OAuth2 (Kakao · Naver), OpenFeign, JPA, MySQL]
-highlight: "To stop users whose rights changed before their tokens expire, kept only coarse roles in tokens and designed and built a path that carries suspensions, withdrawals and seller approvals into OPA's authorization data via Kafka → policy bundle service → OPA polling"
+summary: "A five-person Programmers Dev Course project: a farm-to-table marketplace split into services with Spring Cloud. My part was deciding who can do what. That meant login and the member service, the gateway filters that screen requests, OPA for policy decisions, and the flow that feeds member status changes into the data those decisions use. It never ran as a real service; it went as far as the final presentation demo in January 2026."
+role: "Backend, one of five. Member and login service, gateway authorization filter, OPA policy service, member status propagation"
+period: "November 2025 to January 2026 team project, team repository cleanup in February 2026, work on a personal branch in March"
+tech: [Java 21, Spring Boot 3.5, Spring Cloud Gateway, Spring Security, JWT, OAuth2, OPA, Kafka, Redis, Resilience4j, OpenFeign, JPA, MySQL]
+highlight: "To stop users whose rights changed before their tokens expire, kept only coarse roles in tokens and built a path that carries suspensions, withdrawals and seller approvals into OPA's decision data as events."
 order: 3
 cover: /img/projects/baro-farm/flow.en.svg
 coverWidth: 1200
@@ -29,7 +29,7 @@ ogImage: /img/projects/baro-farm/og.jpg
 metrics:
   - value: "84"
     label: Path rules by service and role
-    note: 22 OPA data files · 78eaa987
+    note: 22 OPA data files, presentation commit 78eaa987
   - value: 10–60 s
     label: Bundle polling that carries status changes to OPA
     note: a setting, not a measurement
@@ -42,45 +42,46 @@ links:
     href: https://github.com/dogs-team/baro-farm-be/blob/59f643a6de76442c4e14fb97b8221dab99d7bfd0/docs/ADR_SELLER_APPROVAL_AFTER_COMMIT.md
 star:
   - id: opa
-    title: "Authorization rules without a code deploy"
-    s: "In a five-person MSA, each service had different access rules per role."
-    t: "Changing a rule must not require redeploying the gateway."
-    a: "I split decision (OPA) from enforcement (gateway) and kept 84 per-service, per-role path rules as policy data."
-    r: "Rules change without redeploying the gateway."
-    more: "/blog/baro-farm-notes#요청-하나가-지나가는-길"
+    title: "Authorization rules without redeploying the gateway"
+    s: "Each service had its own access rules per role, and every request passed through one gateway."
+    t: "Changing a rule could not mean redeploying the gateway."
+    a: "I split deciding (OPA) from enforcing (the gateway) and moved the rules into JSON data per service and role."
+    r: "Even the commit that heavily reworked the rule files left the gateway code untouched."
+    more: "/blog/baro-farm-opa-hotlist#규칙은-게이트웨이가-아니라-opa가-읽게-했습니다"
   - id: propagation
-    title: "Status changes before tokens expire"
-    s: "A token already issued carries the old role until it expires."
-    t: "Suspensions, withdrawals and seller approvals had to reach authorization data before tokens expire."
-    a: "Status changes go out as Kafka events (key = user); a bundle service drops duplicates and rebuilds the policy data, which OPA pulls every 10–60 s."
-    r: "Built a path that brings status changes into authorization data without reissuing tokens."
-    more: "/blog/baro-farm-notes#상태가-바뀌면"
+    title: "Permission changes before tokens expire"
+    s: "An access token that is already issued carries the old role and status until it expires."
+    t: "Suspensions, withdrawals and seller approvals had to reach the authorization data without reissuing tokens."
+    a: "Status changes go to Kafka keyed by user id, and the bundle service rebuilds a hotlist that OPA pulls in."
+    r: "Status changes now have a path into OPA's data without issuing new tokens."
+    more: "/blog/baro-farm-opa-hotlist#권한-변경은-토큰-대신-hotlist로-보냈습니다"
   - id: outbox
-    title: "Withdrawal events that are never lost"
-    s: "A withdrawal must also be announced to other services."
-    t: "Once a withdrawal commits, its event must always exist."
-    a: "The event row is written in the same transaction that erases the user's data, and a scheduler sends it (an outbox; FAILED after 5 attempts)."
-    r: "A committed withdrawal always leaves its event."
-    more: "/blog/baro-farm-notes#이벤트를-내보내는-세-가지-방식"
+    title: "Withdrawal events that are not lost"
+    s: "Withdrawing a member has to change the database and tell other services at the same time."
+    t: "If a withdrawal commits, the event announcing it has to survive too."
+    a: "The withdrawal transaction also writes an event row, and a scheduler sends the pending rows to Kafka (an outbox)."
+    r: "When a withdrawal commits, its event row is there. There is no consumer or test for it yet."
+    more: "/blog/baro-farm-withdraw-outbox"
   - id: resilience
-    title: "The gateway holds when OPA stops"
-    s: "Every request calls OPA once for authorization."
-    t: "The whole gateway must not stall when OPA slows or stops."
-    a: "Authorization queries have a 2 s limit, a circuit breaker and a bulkhead, and fail closed with 503 when they cannot decide."
-    r: "An OPA failure does not spread to the whole gateway."
+    title: "503 when OPA cannot answer"
+    s: "Each request on a route with the authorization filter calls OPA once before going downstream."
+    t: "A slow or stopped OPA could not hold requests forever."
+    a: "OPA calls got a 2-second limit, a circuit breaker and a bulkhead, and anything that cannot be decided closes with 503."
+    r: "Waiting on OPA is capped at 2 seconds, but I never caused an outage on purpose to check it."
+    more: "/blog/baro-farm-opa-fail-closed"
 ---
 
 ## On the team
 Teammates owned ordering and payments, inventory, settlement, AI recommendation and search, and the deployment infrastructure. While owning the auth boundary, I learned the Kubernetes infrastructure and load testing (k6) from teammates and fixed my own services' deployment settings myself.
 
 ## What I can bring to your team
-- **I can own the auth boundary of an MSA.** I have designed tokens, the gateway, the policy engine and event propagation as one flow.
-- **I isolate failures so they do not spread.** I decide up front where to cut and how to close when a dependency slows down.
-- **I keep data consistent across services.** Events that must not be lost go through an outbox.
+- I can own login and permissions in a system split into services. I have designed tokens, the gateway, the policy engine and event propagation as one flow.
+- I keep failures from spreading. I decide up front where to cut and how to close when a service I depend on slows down.
+- I keep data consistent across services. Events that must not be lost go through an outbox.
 
 ## Current state
-This describes the design at the final presentation commit `78eaa987`. While the team reorganized main afterwards, the route's authorization filter was removed and the policy was left as allow-by-default, so this authorization does not run on main today. The order to turn it back on is in the design notes.
+This describes the design at the final presentation commit `78eaa987`. At the presentation the policy allowed by default, and when I tidied the gateway settings afterwards I also took the authorization filter off the routes. So this authorization does not run on main today. What has to line up to turn it back on is in the [first write-up](/blog/baro-farm-opa-hotlist#맞바꾼-것과-지금-상태) (in Korean).
 
 ---
 
-The request path and status propagation are written up in the [BARO FARM design notes](/blog/baro-farm-notes) (in Korean). The team repository is public.
+Each item under What I built links to a longer write-up (in Korean). The team repository is public.

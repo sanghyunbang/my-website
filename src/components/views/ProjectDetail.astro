@@ -3,7 +3,6 @@ import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Metric from '../Metric.astro';
 import RoleBar from '../RoleBar.astro';
-import TechBadge from '../TechBadge.astro';
 import StatusBadge from '../StatusBadge.astro';
 import { useT, localize, type Lang } from '../../i18n';
 import { getAward, formatAward, storeLinksFor, resumeProjects, formatProjectPeriods } from '../../data/profile';
@@ -52,27 +51,15 @@ const hasOther = (await getProjects(other, 'case')).some((p) => projectSlug(p) =
           </span>
         )}
       </div>
-      <h1 class="display mt-4 text-5xl text-ink sm:text-6xl">{data.title}</h1>
-      <p class="mt-5 max-w-2xl text-lg leading-relaxed text-ink-soft">{data.summary}</p>
+      <h1 class="display mt-4 text-4xl text-ink sm:text-5xl">{data.title}</h1>
+      <p class="mt-5 max-w-2xl text-[17px] leading-8 text-ink-soft">{data.summary}</p>
 
-      <div class="mt-7 flex flex-wrap gap-x-10 gap-y-3">
-        {data.role && (
-          <div>
-            <p class="font-mono text-xs uppercase tracking-wider text-muted">{t('proj.detail.role')}</p>
-            <p class="mt-0.5 text-sm font-medium text-ink">{data.role}</p>
-          </div>
-        )}
-        {periodText && (
-          <div>
-            <p class="font-mono text-xs uppercase tracking-wider text-muted">{t('proj.detail.period')}</p>
-            <p class="mt-0.5 text-sm font-medium text-ink">{periodText}</p>
-          </div>
-        )}
-      </div>
-
-      <div class="mt-6 flex flex-wrap gap-2">
-        {data.tech.map((x) => <TechBadge label={x} />)}
-      </div>
+      {/* 2026-12-16: 대문자 고정폭 라벨과 기술 칩 더미를 걷어 내고, 읽히는 한 줄씩으로 */}
+      <dl class="mt-7 grid max-w-2xl gap-x-6 gap-y-2 text-sm leading-relaxed sm:grid-cols-[5rem_1fr]">
+        {data.role && (<><dt class="text-muted">{t('proj.detail.role')}</dt><dd class="text-ink">{data.role}</dd></>)}
+        {periodText && (<><dt class="text-muted">{t('proj.detail.period')}</dt><dd class="text-ink">{periodText}</dd></>)}
+        {data.tech.length > 0 && (<><dt class="text-muted">{t('proj.detail.tech')}</dt><dd class="text-ink-soft">{data.tech.map((x) => x.replaceAll(' · ', ', ')).join(', ')}</dd></>)}
+      </dl>
 
       {links.length > 0 && (
         <div class="mt-6 flex flex-wrap gap-4">

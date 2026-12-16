@@ -96,6 +96,11 @@ export default defineConfig({
   redirects: {
     '/about': '/resume',
     '/en/about': '/en/resume',
+    // 2026-12-16 옛 설계 노트는 카드마다 한 편씩인 글로 바뀌었다. 옛 주소는 프로젝트 페이지로
+    '/blog/pawloop-notes': '/projects/pawloop',
+    '/blog/baro-farm-notes': '/projects/baro-farm',
+    '/blog/oreum-notes': '/projects/oreum',
+    '/blog/heat-trip-notes': '/projects/heat-trip',
   },
   i18n: {
     defaultLocale: 'ko',

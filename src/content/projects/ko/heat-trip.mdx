@@ -15,11 +15,11 @@
 # 기간·이력서 불릿은 src/data/profile.ts(resumeProjects heat-trip), 상태 배지는 projectStatus['heat-trip'].
 kind: case
 title: HeatTrip
-summary: 감정 입력(감정 칩, PAD 슬라이더, 에너지, 사교성, 여행 목표)으로 한국관광공사 장소 데이터에서 여행지를 추천하고 일정·다이어리로 잇는 모바일 여행 서비스입니다. 2025 관광데이터 활용 공모전 3인 팀의 팀 리드로 기획, 서버의 장소 수집·탐색·추천·미디어·인증, Python 추천 서버, 앱의 추천·탐색 화면, 배포와 원스토어 출시를 맡았습니다. 2026년 3–6월에는 서버를 혼자 다시 정비했습니다. 서버는 2026-10 현재 운영하지 않습니다.
-role: 3인 팀 리드 — 기획, 백엔드(장소 수집·탐색·추천·미디어·인증), Python 추천 서버, 앱 추천·탐색 화면, 배포·원스토어 출시
-period: 2025.07–11 공모전(팀 Hit다Heat, 3인) · 2026.03–06 개인 리팩토링
-tech: [Java 21 · Spring Boot 3.5, MySQL 8 (FULLTEXT ngram), Python · FastAPI · Pydantic, OpenAI API (추천 서버), Flutter, AWS S3 · CloudFront, Spring Security · JWT, JPA, Docker Compose, Kotlin (2026)]
-highlight: "추천 장소를 LLM이 지어내지 않게, LLM은 95개 분류 중에서만 고르고 관광공사 실제 장소 약 5만 곳에서 Spring 점수식이 장소와 순위를 정하도록 역할을 나눔"
+summary: "그날의 기분과 여행 목적을 고르면 한국관광공사 장소 데이터에서 갈 만한 곳을 추천하고, 일정과 여행 일기로 이어 주는 앱입니다. 2025 관광데이터 활용 공모전에 3인 팀의 리드로 나갔습니다. 마감을 앞두고 팀원 한 명이 사정으로 빠져, 기능을 꼭 필요한 것만 남기고 비게 된 서버와 앱 연동, 배포를 넘겨받았습니다. 제출 나흘 전 원스토어에 올렸습니다. 2026년 3월부터 6월까지는 혼자 서버를 다시 손봤고, 지금은 서버를 운영하지 않습니다."
+role: "3인 팀 리드. 기획, 장소 데이터와 추천 서버, 인증, 앱의 추천과 탐색 화면, 배포와 출시"
+period: "2025년 7월부터 11월까지 공모전, 2026년 3월부터 6월까지 혼자 다시 정비"
+tech: [Java 21, Spring Boot 3.5, Kotlin, MySQL 8, Python, FastAPI, OpenAI API, Flutter, AWS S3, CloudFront, Docker Compose]
+highlight: "LLM은 정해 둔 분류 안에서만 고르게 하고, 실제 장소와 순위는 서버가 DB에서 정하게 해 없는 장소가 추천되지 않게 했습니다."
 order: 4
 award: tour-data-2025
 cover: /img/projects/heat-trip/cover.webp
@@ -35,40 +35,34 @@ metrics:
     note: 로컬 DB 50,098건 기준(2026-10-01)
   - value: 95개
     label: LLM이 고르는 카테고리 목록
-    note: 닫힌 목록 · 장소 목록은 프롬프트에 넣지 않음
+    note: 닫힌 목록, 장소 목록은 프롬프트에 넣지 않음
 links:
   - label: Backend (Spring Boot)
     href: https://github.com/sanghyunbang/Heat_Trip_Spring_Boot_BE
   - label: Frontend (Flutter) — 스토어 빌드 1.0.0(3), 커밋 5313bc7
     href: https://github.com/sanghyunbang/heat_trip_flutter/tree/5313bc7a59e1247fb6a5205d8e656f9e838d3cf2
 star:
-  - id: deadline
-    title: "팀원이 빠진 마감에도 출시"
-    s: "3인 공모전 팀의 마감 직전, 팀원 한 명이 사정으로 빠졌습니다."
-    t: "남은 인원으로 기한 안에 제출해야 했습니다."
-    a: "꼭 필요한 기능만 남겨 범위를 줄이고, 비게 된 서버·앱 연동과 배포를 넘겨받았습니다."
-    r: "제출 나흘 전 원스토어에 등록했고, 2025 관광데이터 활용 공모전 우수상을 받았습니다."
   - id: llm
-    title: "LLM이 없는 장소를 추천하지 않게"
-    s: "감정을 입력하면 여행지를 추천하는데, LLM은 없는 장소를 지어낼 수 있습니다."
-    t: "추천은 언제나 실제로 있는 장소여야 했습니다."
-    a: "LLM에는 장소 목록을 주지 않고 95개 분류 중에서만 고르게 했고, 장소와 순위는 Spring이 DB에서 점수식으로 정하게 했습니다. LLM 응답은 형식을 검증하고 어긋나면 다시 요청합니다."
-    r: "추천 결과는 언제나 실제 관광지입니다."
-    more: "/blog/heat-trip-notes#추천-llm이-고르는-것과-spring이-하는-것"
+    title: "없는 장소가 추천되지 않게"
+    s: "감정 추천에 LLM을 붙이면 LLM이 그럴듯한 장소를 지어낼 수 있었습니다."
+    t: "추천 카드는 상세 화면이 열리는 실제 관광공사 장소여야 했습니다."
+    a: "LLM에는 장소를 주지 않고 95개 분류 안에서만 고르게 했고, 장소와 순위는 Spring이 DB에서 점수식으로 정했습니다."
+    r: "LLM이 무엇을 답하든 추천 카드에는 DB에 있는 실제 장소만 나옵니다."
+    more: "/blog/heat-trip-llm-boundary"
   - id: data
     title: "공공데이터 5만 곳을 쓸 수 있게"
-    s: "관광공사 데이터는 그대로는 추천·탐색에 쓰기 어려웠습니다."
-    t: "화면에서 바로 쓸 장소 데이터가 필요했습니다."
-    a: "약 5만 곳을 모아 정제하고, 카카오 API로 링크와 좌표를 보강했습니다."
-    r: "추천과 탐색이 실제 장소 약 5만 곳 위에서 동작합니다."
-    more: "/blog/heat-trip-notes#장소-데이터-수집과-모델"
-  - id: ops
-    title: "혼자 공개 운영 준비 (2026)"
-    s: "공모전 뒤 공개 저장소와 서버를 혼자 다시 정비했습니다."
-    t: "공개 운영에 맞는 보안과 검색 성능이 필요했습니다."
-    a: "추천 API에 인증을 걸고 경로별 요청 한도와 비밀값 검사를 더했습니다. 느린 검색은 실행 계획(EXPLAIN ANALYZE)으로 전체 스캔을 찾아 FULLTEXT(ngram)로 바꿨습니다."
-    r: "인증 없이 열린 경로를 줄였고, 검색은 FULLTEXT 인덱스를 탑니다."
-    more: "/blog/heat-trip-notes#2026-개인-리팩토링"
+    s: "관광공사 장소 데이터는 받은 그대로는 화면과 추천에 쓰기 어려웠습니다."
+    t: "탐색, 검색, 추천이 함께 쓸 장소 데이터를 서버에 갖춰야 했습니다."
+    a: "약 5만 곳을 모아 길이와 날짜, 분류 이름을 다듬고, 카카오 링크는 좌표가 800m 안일 때만 붙였습니다."
+    r: "출시한 앱의 추천과 탐색이 실제 장소 약 5만 곳 위에서 돌았습니다."
+    more: "/blog/heat-trip-place-data"
+  - id: search
+    title: "검색이 전체 스캔을 하지 않게"
+    s: "2026년 공개 운영을 앞두고 보니 장소 검색이 LIKE와 상관 서브쿼리로 짜여 있었습니다."
+    t: "검색 요청마다 장소 표 전체를 읽는 곳을 찾아 없애야 했습니다."
+    a: "실행 계획으로 count 쿼리의 전체 스캔을 찾고, 검색 글자를 한 칸에 모아 FULLTEXT(ngram)로 바꿨습니다."
+    r: "실행 계획에서 전체 스캔과 행마다 돌던 서브쿼리가 사라지고, 후보를 FULLTEXT 인덱스에서 찾습니다."
+    more: "/blog/heat-trip-search-fulltext"
 ---
 
 import Figure from '../../../components/Figure.astro';
@@ -83,10 +77,10 @@ import Figure from '../../../components/Figure.astro';
 />
 
 ## 회사에 기여할 수 있는 것
-- **팀이 흔들려도 기한 안에 출시합니다.** 지킬 것과 줄일 것을 빨리 정하고, 빈 자리를 메웁니다.
-- **LLM 기능을 근거 있게 붙입니다.** LLM이 고를 수 있는 것을 닫힌 목록으로 묶고, 사실은 DB에서 가져옵니다.
-- **공공데이터를 서비스 데이터로 바꿉니다.** 수집·정제·보강을 거쳐 화면에서 바로 쓰는 형태로 만듭니다.
+- 팀이 흔들려도 기한 안에 출시합니다. 지킬 것과 줄일 것을 빨리 정하고, 빈자리를 메웁니다.
+- LLM 기능을 근거 있게 붙입니다. LLM이 고를 수 있는 것은 닫힌 목록으로 묶고, 사실은 DB에서 가져옵니다.
+- 공공데이터를 서비스 데이터로 바꿉니다. 모으고, 정리하고, 빠진 정보를 채워 화면에서 바로 쓰게 만듭니다.
 
 ---
 
-추천 구조, 장소 데이터, 2026 정비는 [HeatTrip 설계 노트](/blog/heat-trip-notes)에 자세히 적었습니다. 백엔드와 앱 코드는 공개, Python 추천 서버는 비공개입니다. 서버는 지금 운영하지 않고 원스토어 등록 기록만 남아 있으며, 이 앱은 이후 [Pawloop](/projects/pawloop)으로 이어졌습니다.
+구현한 것마다 자세한 글이 이어집니다. 서버와 앱 코드는 공개했고, Python 추천 서버는 비공개입니다. 이 앱은 이후 [Pawloop](/projects/pawloop)으로 이어졌습니다.

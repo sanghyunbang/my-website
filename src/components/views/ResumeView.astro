@@ -108,7 +108,7 @@ const H2 = 'font-mono text-xs uppercase tracking-wider text-muted';
                   <p class:list={['flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-xs text-ink-soft', p.size === 'full' && 'mt-0.5']}>
                     <span class="text-muted">
                       {p.periods.map((x, i) => (
-                        <>{i > 0 && ' · '}{formatPeriod(x.start, x.end, lang)}{x.label && <span class="font-sans"> ({x.label[lang]})</span>}</>
+                        <>{i > 0 && ', '}{formatPeriod(x.start, x.end, lang)}{x.label && <span class="font-sans"> ({x.label[lang]})</span>}</>
                       ))}
                     </span>
                     {p.slug && <a href={abs(`/projects/${p.slug}`)} class="text-accent-ink hover:underline">{t('resume.casestudy')} ↗</a>}
@@ -182,7 +182,7 @@ const H2 = 'font-mono text-xs uppercase tracking-wider text-muted';
           </ul>
           <div>
             <span class="font-semibold text-ink">{t('resume.languages')}</span>
-            <span> — {languages.map((l) => `${l.name} ${l.score} (${formatDate(l.date, lang)})`).join(' · ')}</span>
+            <span> — {languages.map((l) => `${l.name} ${l.score} (${formatDate(l.date, lang)})`).join(', ')}</span>
           </div>
         </div>
       </section>

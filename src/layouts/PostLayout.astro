@@ -27,6 +27,9 @@ const {
   toc = [],
 } = Astro.props;
 const dateStr = date.toISOString().slice(0, 10);
+// 제목에 ' — '가 있으면 뒤를 부제로 작게 보인다(2026-12-16: 제목이 너무 크다는 지적)
+const [mainTitle, ...restTitle] = title.split(' — ');
+const subTitle = restTitle.join(' — ');
 const hasToc = toc.length >= 3;
 ---
 
@@ -51,8 +54,9 @@ const hasToc = toc.length >= 3;
           </>
         )}
       </div>
-      <h1 class="display mt-4 text-3xl text-ink sm:text-[2.6rem]">{title}</h1>
-      <p class="mt-4 text-lg leading-relaxed text-ink-soft">{description}</p>
+      <h1 class="display mt-4 text-[1.7rem] leading-snug text-ink sm:text-[2.1rem]">{mainTitle}</h1>
+      {subTitle && <p class="mt-2 text-lg font-semibold leading-snug text-ink-soft sm:text-xl">{subTitle}</p>}
+      <p class="mt-5 text-base leading-relaxed text-ink-soft">{description}</p>
       {tags && tags.length > 0 && (
         <div class="mt-5 flex flex-wrap gap-2">
           {tags.map((t) => (

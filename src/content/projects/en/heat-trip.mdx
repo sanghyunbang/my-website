@@ -16,11 +16,11 @@
 # Period and résumé bullets: src/data/profile.ts (resumeProjects heat-trip); status badge: projectStatus['heat-trip'].
 kind: case
 title: HeatTrip
-summary: A mobile travel service that recommends places from Korea Tourism Organization data based on emotional input (mood chips, PAD sliders, energy, sociability, trip goals) and links them to schedules and a diary. As team lead of a three-person team for the 2025 Tourism Data contest, I handled planning, the server's place collection, explore, recommendation, media and auth, the Python recommendation server, the app's recommendation and explore screens, and the deployment and ONE store release. From March to June 2026 I reworked the server on my own. As of 2026-10 the server is not running.
-role: Team Lead (team of 3) — planning, backend (place collection, explore, recommendation, media, auth), Python recommendation server, app recommendation & explore screens, deployment and ONE store release
-period: 2025.07–11 competition (team Hit다Heat, 3 people) · 2026.03–06 solo refactoring
-tech: [Java 21 · Spring Boot 3.5, MySQL 8 (FULLTEXT ngram), Python · FastAPI · Pydantic, OpenAI API (recommendation server), Flutter, AWS S3 · CloudFront, Spring Security · JWT, JPA, Docker Compose, Kotlin (2026)]
-highlight: "Kept the LLM from inventing places: it only chooses among 95 categories, and Spring's scoring picks and ranks the places from ~50,000 real Tourism Organization sites"
+summary: "A travel app that recommends places from Korea Tourism Organization data based on your mood and trip goal, and links them to a schedule and a travel diary. I led a team of three in the 2025 Tourism Data contest. Close to the deadline one teammate had to leave, so we cut the features down to what mattered and I took over the server-app integration and the deployment. It went up on ONE store four days before submission. From March to June 2026 I reworked the server on my own. The server is not running now."
+role: "Team lead, team of three. Planning, place data and the recommendation server, auth, the app's recommendation and explore screens, deployment and release"
+period: "July to November 2025 contest, March to June 2026 solo rework"
+tech: [Java 21, Spring Boot 3.5, Kotlin, MySQL 8, Python, FastAPI, OpenAI API, Flutter, AWS S3, CloudFront, Docker Compose]
+highlight: "The LLM only picks from fixed categories while the server picks and ranks real places from the database, so it never recommends a place that does not exist."
 order: 4
 award: tour-data-2025
 cover: /img/projects/heat-trip/cover.webp
@@ -36,40 +36,34 @@ metrics:
     note: 50,098 rows in the local DB (2026-10-01)
   - value: '95'
     label: Categories the LLM chooses from
-    note: a closed list · no places in the prompt
+    note: a closed list, no places in the prompt
 links:
   - label: Backend (Spring Boot)
     href: https://github.com/sanghyunbang/Heat_Trip_Spring_Boot_BE
   - label: Frontend (Flutter) — store build 1.0.0(3), commit 5313bc7
     href: https://github.com/sanghyunbang/heat_trip_flutter/tree/5313bc7a59e1247fb6a5205d8e656f9e838d3cf2
 star:
-  - id: deadline
-    title: "Released on time after losing a teammate"
-    s: "Just before the deadline of a three-person competition team, a teammate had to leave."
-    t: "We had to submit on time with those who remained."
-    a: "I cut the scope to what mattered and took over the vacant server-app integration and deployment."
-    r: "Registered on ONE store four days before submission; won the Excellence Award at the 2025 Tourism Data Utilization Competition."
   - id: llm
-    title: "No invented places"
-    s: "The app recommends trips from a mood, and an LLM can invent places that do not exist."
-    t: "Every recommendation had to be a real place."
-    a: "The LLM gets no place list and picks only from 95 categories; Spring finds and ranks the places in the database with a scoring formula. The LLM's response format is validated and re-requested if off."
-    r: "Every recommendation is a real tourist site."
-    more: "/blog/heat-trip-notes#추천-llm이-고르는-것과-spring이-하는-것"
+    title: "No made-up places in recommendations"
+    s: "Adding an LLM to mood-based recommendations meant it could invent places that sound plausible."
+    t: "Every recommendation card had to be a real Tourism Organization place whose detail screen opens."
+    a: "The LLM gets no places and only picks from 95 categories. Spring picks and ranks the places from the database with a scoring formula."
+    r: "Whatever the LLM answers, the cards show only real places from the database."
+    more: "/blog/heat-trip-llm-boundary"
   - id: data
-    title: "50,000 public-data places made usable"
-    s: "Raw Tourism Organization data was hard to use for recommendation and explore."
-    t: "The screens needed ready-to-use place data."
-    a: "I collected and cleaned about 50,000 places and enriched them with links and coordinates from the Kakao API."
-    r: "Recommendation and explore run on about 50,000 real places."
-    more: "/blog/heat-trip-notes#장소-데이터-수집과-모델"
-  - id: ops
-    title: "Prepared for public operation alone (2026)"
-    s: "After the competition I reworked the public repository and server alone."
-    t: "Public operation needed security and search performance."
-    a: "Authentication on the recommendation API, per-path rate limits and secret scanning; for slow search, I found a full scan in the query plan (EXPLAIN ANALYZE) and switched to FULLTEXT (ngram)."
-    r: "Fewer unauthenticated paths, and search now uses a FULLTEXT index."
-    more: "/blog/heat-trip-notes#2026-개인-리팩토링"
+    title: "50,000 public-data places, ready to use"
+    s: "Korea Tourism Organization place data was hard to use on screens and in recommendations as delivered."
+    t: "The server needed place data that explore, search and recommendation could all share."
+    a: "I collected about 50,000 places, cleaned up lengths, dates and category names, and attached Kakao links only when the coordinates were within 800 m."
+    r: "The released app's recommendation and explore features ran on about 50,000 real places."
+    more: "/blog/heat-trip-place-data"
+  - id: search
+    title: "Search without full table scans"
+    s: "Before opening the server to the public in 2026, I found place search built on LIKE and correlated subqueries."
+    t: "Every place where a search request read the whole place table had to go."
+    a: "The execution plan showed the full scan was in the count query, so I gathered the searchable text into one column and switched to FULLTEXT (ngram)."
+    r: "The full scan and the per-row subquery are gone from the execution plan, and candidates come from the FULLTEXT index."
+    more: "/blog/heat-trip-search-fulltext"
 ---
 
 import Figure from '../../../components/Figure.astro';
@@ -84,10 +78,10 @@ import Figure from '../../../components/Figure.astro';
 />
 
 ## What I can bring to your team
-- **I ship on time even when the team is shaken.** I quickly decide what to keep and what to cut, and I fill the gap.
-- **I add LLM features on solid ground.** I limit what the LLM can choose to a closed list and take the facts from the database.
-- **I turn public data into service data.** Collection, cleaning and enrichment until it is ready for the screen.
+- I ship on time even when the team is shaken. I quickly decide what to keep and what to cut, and I fill the gap.
+- I add LLM features on solid ground. I limit what the LLM can choose to a closed list and take the facts from the database.
+- I turn public data into service data. I collect it, clean it and fill in what is missing until the screens can use it as is.
 
 ---
 
-The recommendation design, place data and the 2026 rework are written up in the [HeatTrip design notes](/blog/heat-trip-notes) (in Korean). The backend and app code are public; the Python recommendation server is private. The server is no longer running and only the ONE store listing record remains; this app later continued as [Pawloop](/en/projects/pawloop).
+Each item under What I built links to a longer write-up (in Korean). The server and app code are public; the Python recommendation server is private. This app later continued as [Pawloop](/en/projects/pawloop).

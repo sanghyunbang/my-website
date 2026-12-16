@@ -12,48 +12,41 @@
 # Do not write: "KMA short-term forecast", "retries twice with backoff", "refreshed daily by a scheduler", "faster queries", "CloudFront for speed and stability", "curation posts are stored in MongoDB" (alone), "Kakao login", "30-minute access token", "renewed with the refresh token", "the server fetches VWorld", "deployed / operated", "wrote tests", "PR review", "built the Flutter app", "team leader", commit or line shares, "radius query optimized with an index", intent wording about splitting data by its nature, teammates' names or account names, CORS IPs, config values.
 kind: case
 title: OREUM
-summary: A hiking community web service for recording and sharing routes on a map, segment by segment. A team of four built it as the capstone project of a K-Digital Training Java full-stack course (HiMedia Academy), and I received the Course Completion Excellence Award. I set up the initial structure of both repositories and the server configuration, and built the map (mountain search, mountain forecast, trails), curation posts, social login and S3 upload on both server and screen. The demo ran locally and the source is private.
-role: Team of 4 — repository setup and server config, map and mountain forecast, curation posts, social login and S3 upload (Spring Boot, React)
-tech: [Java 17, Spring Boot 3.5, Spring Security, OAuth2 Client / JWT, MyBatis, MySQL, MongoDB, Redis, WebClient (Reactor), AWS S3 / CloudFront, React 18, Redux Toolkit, Tailwind CSS, Kakao Maps]
-highlight: "Built, on both server and screen, a map that draws hiking routes segment by segment and shows mountain forecasts right away, splitting storage by the kind of data (MySQL · MongoDB · Redis)"
+summary: "A hiking community web service for recording routes on a map segment by segment and sharing them. Four of us built it in a month as the capstone of the HiMedia Academy Java full-stack course. I first set up the skeleton and shared settings of the server and front-end repositories so the team could split the work right away. Then I built the map and mountain forecasts, curation posts that describe a route segment by segment, social login and file upload, on both server and screen. The demo ran locally and the team repository is private."
+role: "Team of four. Repository skeleton and server settings, map and mountain forecast, curation posts, social login and file upload"
+tech: [Java 17, Spring Boot 3.5, Spring Security, OAuth2, JWT, MyBatis, MySQL, MongoDB, Redis, WebClient, AWS S3, CloudFront, React 18, Redux Toolkit, Tailwind CSS, Kakao Maps]
+highlight: "Built, on both server and screen, a map that draws hiking routes segment by segment and shows mountain forecasts right away."
 award: kdt-2025
 order: 5
 cover: /img/projects/oreum/demo-map-poster.webp
 coverWidth: 1280
 coverHeight: 714
 coverAlt: "OREUM map screen: mountain search and forecast cards by date and time on the left; on the map, green trails with segment markers, a trail info popup and an author profile marker"
-coverCaption: "A frame from the team's demo video (2025-07) · local dev server"
+coverCaption: "A frame from the team's demo video (July 2025), local dev server"
 ogImage: /img/projects/oreum/og.jpg
 links: []
 star:
-  - id: skeleton
-    title: "A shared skeleton for four"
-    s: "A team of four had to build a web service within a month."
-    t: "The team needed a starting point to split features right away."
-    a: "I set up the initial structure and server configuration of both repositories, backend (Spring Boot) and frontend (React)."
-    r: "The team split features on the same skeleton."
-    more: "/blog/oreum-notes#맡은-범위"
   - id: forecast
-    title: "A map that never waits on an external API"
-    s: "The map had to show a weather forecast for each mountain."
-    t: "The screen must not wait for the external forecast API."
-    a: "Forecasts for 153 mountains are collected ahead of time into Redis (12 h), and the map API reads only from Redis."
-    r: "The map shows forecasts without waiting on the external API (automatic refresh is off in the final code)."
-    more: "/blog/oreum-notes#산악-예보"
+    title: "A map that does not wait on the forecast API"
+    s: "Every time someone picked a mountain on the map, its forecast had to appear."
+    t: "The screen could not be tied to the response time and call limits of an outside forecast API."
+    a: "Forecasts for 153 mountains were fetched ahead of time at a steady pace into Redis, and the map API reads only Redis."
+    r: "The map never waits on the outside API. Re-reading the code later, I found the retry never ran and the refresh was switched off."
+    more: "/blog/oreum-forecast-cache"
   - id: segments
     title: "Posts that record a route segment by segment"
-    s: "Hikers needed posts with a route and notes and photos for each spot."
-    t: "Routes and segments had to be stored together and drawn on the map."
-    a: "Post data lives in MySQL, segments and route coordinates (GeoJSON) in MongoDB, linked by postId."
-    r: "Each post draws its hiking route on the map."
-    more: "/blog/oreum-notes#큐레이션-글"
+    s: "Hikers needed posts that describe a route and each point along it with text and photos."
+    t: "Each post has a different number of segments and route coordinates, and the route had to be drawn again on the map."
+    a: "Posts go to MySQL and the segments with their GeoJSON coordinates go to MongoDB, linked by postId."
+    r: "Each post's route is drawn on the map, but nothing tied the writes to the three stores together."
+    more: "/blog/oreum-route-segments"
 ---
 
 import Clip from '../../../components/Clip.astro';
 
 ## Demo
 
-**Curation posts.** Drop markers on the map to draw a route, add a spot name, facilities, a description and video to each segment, then view the segment cards and route map on the detail screen.
+Writing a curation post: drop markers on the map to draw a route, add a spot name, facilities, a description and video to each segment, then view the segment cards and route map on the detail screen.
 
 <Clip
   src="/img/projects/oreum/demo-curation.mp4"
@@ -61,10 +54,10 @@ import Clip from '../../../components/Clip.astro';
   width={1280}
   height={714}
   label="Demo video of writing and reading a curation post (no sound)"
-  caption="Writing and reading a curation post · 45 s · no sound (Korean UI)"
+  caption="Writing and reading a curation post, 45 s, no sound, Korean UI"
 />
 
-**Map.** Search for a mountain to see forecast cards by date and time and the trails, then tap an author's profile marker on the map to open their curation post.
+The map: search for a mountain to see forecast cards by date and time and the trails, then tap an author's profile marker on the map to open their curation post.
 
 <Clip
   src="/img/projects/oreum/demo-map.mp4"
@@ -72,13 +65,13 @@ import Clip from '../../../components/Clip.astro';
   width={1280}
   height={714}
   label="Demo video of the map and mountain forecast (no sound)"
-  caption="Map and mountain forecast · 24 s · no sound (Korean UI)"
+  caption="Map and mountain forecast, 24 s, no sound, Korean UI"
 />
 
 ## What I can bring to your team
-- **I set up a team project's initial structure so collaboration starts fast.**
-- **I build a feature end to end, from screen to storage.**
+- I set up a team project's initial structure so collaboration starts fast.
+- I build a feature end to end, from screen to storage.
 
 ---
 
-The data layout and the two flows (forecasts, segment posts) are written up in the [OREUM design notes](/blog/oreum-notes) (in Korean). Both clips are silent cuts of the feature sections from the team's demo video (July 2025). The source is private because it is a team repository.
+Each item under What I built links to a longer write-up (in Korean). Both clips are silent cuts of the feature sections from the team's July 2025 demo video. The source is private because it is a team repository.

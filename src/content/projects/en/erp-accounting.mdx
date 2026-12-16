@@ -5,11 +5,11 @@
 # 공개 사이트라 쓰지 않는 것: 출시 일정, 고객·내부 이름, 회사 화면 캡처, 회사 체계에 대한 평가, 출처가 확인되지 않은 교착 숫자.
 kind: case
 title: "ERP accounting module (Raysis)"
-summary: "I took on a small-business accounting (K-GAAP) module for our own ERP with no groundwork to build on, and I am carrying it alone from scoping through design, development and testing. I turn requirements into specs tied to tests and automate the repetitive work with AI agents while preparing for release."
-role: "Senior Researcher · designed and built solo (backend and frontend)"
-period: "2026.07 – present · preparing for release"
+summary: "I am building a small-business accounting module for my company's ERP on my own. There was no code or documentation to start from, so I began by using accounting software on the market myself to pull out the features and set the scope. It leaves out K-IFRS, which listed companies use, and takes K-GAAP as its base. I rewrote the requirements as testable specs, and I build in units of one user flow closed end to end rather than one feature at a time. It is being prepared for release."
+role: "Senior Researcher. Designing alone and building both the server and the screens"
+period: "July 2026 to now, preparing for release"
 tech: [Vue 3, TypeScript, Node.js, Sequelize, MariaDB, Playwright, Claude Code]
-highlight: "Scoped an accounting module from nothing through product research, and made “done” checkable with spec-driven development and E2E tests"
+highlight: "Scoped an accounting module that had no groundwork, and made “done” checkable with specs and tests."
 order: 0
 cover: /img/projects/erp-accounting/flow.en.svg
 coverWidth: 1200
@@ -17,55 +17,62 @@ coverHeight: 675
 coverAlt: "How the module was built: product research → requirements and user flows → specs (FR/NFR, MUST/MUST NOT) → tests (unit, DB integration, Playwright E2E) → how-to videos → release prep, on a workflow of one conductor and three lanes, an issue-and-board bot and nightly checks."
 links: []
 star:
-  - id: scope
-    title: "Scoped from nothing"
-    s: "The company wanted to add an accounting module to its own ERP, with no code or documents to build on."
-    t: "First I had to decide what to build."
-    a: "I used WEHAGO, KcLep, Semusarang Pro and others myself, pulled out the features with AI agents into requirements and user flows, and narrowed the target to small-business K-GAAP accounting. Before any comparison or recommendation, a rule makes the agents open the original manuals and accounting standards first."
-    r: "The scope and the list of user flows are set, and I build by splitting issues per user flow."
+  - id: ledger
+    title: "Ledger figures come only from entries"
+    s: "Posted entries still get corrected, deleted and restored, and at year end the books are closed and carried forward."
+    t: "Through all of that, the ledger, trial balance and financial statements had to show the same figures."
+    a: "There is no balance table: figures are summed from posted entries at read time, and a correction keeps its number and appends full before and after copies to an audit table."
+    r: "In a one-year volume test every aggregate response came back within a second, and ledger figures come only from entries and the prior-period tables."
+    more: "/blog/erp-ledger-from-entries"
+  - id: deadlock
+    title: "Concurrent postings to different ledgers without deadlocks"
+    s: "When two different ledgers posted entries at the same moment, one of them failed with a deadlock on real MariaDB."
+    t: "Postings to different ledgers could not fail just because they happened at the same time."
+    a: "A reproduction test that puts both new number rows into the same index gap every round brought the gap-lock deadlock back, and the fix stops locking rows that do not exist."
+    r: "Deadlocks went from 117 of 120 concurrent posting rounds to zero, and corrections, which deadlocked for the same reason, stopped too."
+    more: "/blog/erp-gap-lock-deadlock"
+  - id: moneyflow
+    title: "Money flows checked to the won, end to end"
+    s: "Accounting software is useless if the ledger or statements are off by a single won, however well the screens load."
+    t: "Figures had to be checked on real screens from entry through closing and carry-forward."
+    a: "Expected values are computed separately from the entry lines the test enters, never taken from the screen or product code, and every account in the trial balance is compared before and after."
+    r: "A test fails if an account nobody touched moves by one won, and I also check that it fails exactly there when the expected value is made one won wrong on purpose."
+    more: "/blog/erp-money-flow-e2e"
   - id: sdd
     title: "Defining “done” with spec-driven development"
-    s: "There were unit and DB integration tests, but no way to decide what to test at the system level."
-    t: "Requirements had to become something testable."
-    a: "I rewrote the requirements as 50 feature specs, each with FR/NFR numbers, MUST / MUST NOT sentences and acceptance criteria, and built a tool that matches requirements, acceptance criteria and tests and automatically lists every criterion that has no test yet. User flows are checked with Playwright E2E."
-    r: "What is verified and what is left is visible criterion by criterion."
-  - id: deadlock
-    title: "Concurrent posting across ledgers, without deadlocks"
-    s: "When several ledgers posted at the same moment, voucher numbering could deadlock on a real MariaDB."
-    t: "Concurrent posting must not fail even across different ledgers."
-    a: "I reproduced the gap-lock deadlock on a real MariaDB with a test that puts two ledgers' new date keys into the same index gap every round, and changed numbering so it no longer locks number rows that do not exist yet."
-    r: "Deadlocks went from 117 of 120 concurrent rounds to 0."
-  - id: moneyflow
-    title: "Money flows verified to the won, end to end"
-    s: "In accounting, a screen that loads is useless if the ledger or statements are off by a single won."
-    t: "Numbers had to be checked on real screens from entry through closing and carry-forward."
-    a: "Expected values are computed separately from the accounting rules and input amounts, and browser tests check that the trial balance, ledgers and statements match them to the won before and after entry, posting, correction, delete and restore, Excel upload, closing and carry-forward. Each test is also checked to fail when its expected value is made one won off."
-    r: "A change that breaks the numbers is caught at the real-screen level."
+    s: "PRs piled up, but no user flow could be used from start to finish."
+    t: "Requirements had to become something testable so that “done” had a standard."
+    a: "Every requirement gets acceptance criteria that name where their test lives, and a checker verifies by machine that those tests really exist."
+    r: "What is confirmed and what is left show up one criterion at a time, and what is left becomes the list of tests to write next."
+    more: "/blog/erp-spec-driven"
   - id: video
     title: "Tests that double as how-to videos"
-    s: "Questions about how to use it came often, and even I sometimes lost track of a flow."
-    t: "We needed guidance that stays right as screens change and never disagrees with real behavior."
-    a: "Each episode of the user guide runs in Playwright: a disposable DB is reset to its start state, the real screens are driven, and only episodes that pass are captioned into videos. When screens or the server are merged, the recorded baseline is compared with the current screens and only the changed episodes are re-recorded, run by a dedicated guide bot every weeknight."
-    r: "Every how-to video is the recording of a passing test, so no guidance disagrees with real behavior."
+    s: "People often asked how to use the module, and even I sometimes lost track of a flow."
+    t: "The guide could not drift from how the screens actually work, even as the screens changed."
+    a: "Each episode of the user guide is a Playwright test, and only tests that pass on a disposable database are recorded and captioned."
+    r: "Every video is a recording of a passing test, and when screens change the guide bot picks the episodes to re-record."
+    more: "/blog/erp-guide-video"
   - id: workflow
-    title: "Several AIs working as one team"
-    s: "I own the module alone, from design to testing."
-    t: "Work had to be split across several AI agents without losing track of decisions and progress."
-    a: "One conductor session that only assigns, reviews and merges, and three development lanes run by different AIs (Claude, Codex, Antigravity). Only a dedicated bot (Compass on Orca) edits GitHub issues and the board, and a nightly check runs unit tests, spec matching and real-DB tests and leaves a report for the morning. Decisions are numbered and recorded in one place."
-    r: "Even with several agents at once, progress and decisions stay in one place, and anything broken shows up the next morning."
+    title: "A system for several AIs working together"
+    s: "I own one module alone and split the work among several AI coding agents."
+    t: "With several agents, who is doing what and what has been decided could not get lost."
+    a: "A conductor session that writes no code, lanes that each own a feature, reviews by a different model and a single bot for issues."
+    r: "The points where a person approves are fixed, and every incident an agent caused now has a check that catches the same mistake."
+    more: "/blog/erp-agent-workflow"
   - id: design
-    title: "One change, every screen"
-    s: "As screens multiply, colors and components can drift from screen to screen."
-    t: "Design had to be managed in one place."
-    a: "I introduced a design system."
-    r: "One change reaches every screen."
+    title: "Fix one place, every screen follows"
+    s: "As accounting screens multiplied, colors and components risked drifting from screen to screen."
+    t: "The design had to be managed in one place without affecting other modules."
+    a: "I put off adopting the full design system, added CSS tests that allow only the app's existing tokens, and broke each rule on purpose to check the tests."
+    r: "Changing one semantic token changes every screen that uses it, and a later adoption is narrowed down to renaming tokens."
+    more: "/blog/erp-design-tokens"
 ---
 
 ## What I can bring to your team
-- **I scope work that starts from nothing.** I decided what to build by using the existing products myself.
-- **I turn requirements into specs you can test.** What “done” means is visible from the start.
-- **I automate repetitive work.** Even solo, progress, issues and how-to guidance stay organized.
+- I scope work that starts from nothing. I decided what to build by using the products on the market myself.
+- I turn requirements into specs you can test. What “done” means is visible from the start.
+- I automate repetitive work. Even working alone, progress, issues and how-to guides stay organized.
 
 ---
 
-This is a company project, so code, screens and the release schedule are not shown.
+Each item under What I built links to a longer write-up (in Korean). Letting each fiscal year choose between K-GAAP and the SME accounting standard is still at the spec stage, so it appears only as a [design write-up](/blog/erp-accounting-standards). This is a company project, so code, screens and the release schedule are not shown.

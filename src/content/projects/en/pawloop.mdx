@@ -20,11 +20,11 @@
 # Links: source is private (no repo name or link). The ONE store link is appended from src/data/profile.ts (links.apps).
 kind: case
 title: Pawloop
-summary: "An app that brings together dog-walk tracking, a map of pet-friendly places, shared family care and schedules, a neighborhood community with crews, and chat. I built the planning, the Flutter app, the Spring Boot server and the AWS infrastructure alone and released it on ONE store in September 2026; the App Store release is in preparation. The production server runs during work, demos and reviews."
-role: Solo — planning, Flutter app, Spring Boot server, AWS infrastructure, ONE store release, operation
-period: 2026.06 – present · released on ONE store 2026.09
-tech: [Flutter, Java 21 · Spring Boot 3.5, MySQL 8 · Flyway, AWS EC2 · S3 · SES · Route 53, Terraform, Caddy, Spring Modulith, Docker Compose, FCM, Testcontainers, GitHub Actions]
-highlight: "Released an app and server of 37 screens on my own, and kept them from breaking under change with 4,363 tests and blue/green deploys (0 drops in 1,108 production probes)"
+summary: "An app for logging dog walks, finding pet-friendly places on a map and sharing care schedules with family, with a neighborhood community and chat. I built everything from planning to the app, the server and the AWS infrastructure on my own and released it on ONE store in September 2026. The App Store release is in preparation. To get to the end alone, I wrote the glossary, specs and decision records first and split the implementation with AI coding agents. The server runs only during work, demos and reviews."
+role: "Solo. Planning, app, server, infrastructure, release and operation"
+period: "June 2026 to now, released on ONE store in September"
+tech: [Flutter, Java 21, Spring Boot 3.5, Spring Modulith, MySQL 8, Flyway, Testcontainers, AWS EC2, S3, SES, Route 53, Terraform, Caddy, Docker Compose, FCM, GitHub Actions]
+highlight: "Built and released the app and server alone, laid down tests so changes do not break things, and moved to blue/green so deploys do not drop requests."
 order: 1
 cover: /img/projects/pawloop/cover.webp
 coverWidth: 1024
@@ -34,10 +34,10 @@ ogImage: /img/projects/pawloop/og.jpg
 metrics:
   - value: "2.0.0"
     label: ONE store release
-    note: 2026-09-18 binary · 09-21 update
+    note: 2026-09-18 binary, 09-21 update
   - value: "4,363"
-    label: tests run on every change (2,351 app · 2,012 server)
-    note: measured 2026-10-22 · tests actually executed
+    label: tests run on every change (2,351 app, 2,012 server)
+    note: measured 2026-10-22, tests actually executed
   - value: "0 / 1,108"
     label: probes dropped during blue/green deploys (production)
     note: before, each deploy dropped 35.2 s on average (measured on staging)
@@ -45,45 +45,41 @@ links:
   - label: GitHub — sanghyunbang/pawloop
     href: https://github.com/sanghyunbang/pawloop
 star:
-  - id: release
-    title: "From planning to release, alone"
-    s: "I set out to build a dog-walking, family-care and community app on my own."
-    t: "Planning, app, server, infrastructure and store release all had to be done by one person."
-    a: "I wrote the glossary, specs and decision records first and split the implementation with AI coding agents — the Flutter app, the Spring Boot server and a Terraform-managed AWS setup, in one repository."
-    r: "Released an app of 37 screens on ONE store in September 2026."
-  - id: tests
-    title: "Changes that do not break things"
-    s: "As features grew, a fix in one place risked breaking another."
-    t: "Every change had to be checked for regressions."
-    a: "I built the tests around integration tests on a real MySQL and, for each feature, deliberately reverted the code to see the test actually fail."
-    r: "4,363 tests (2,351 app · 2,012 server) run on every change; on the server, the test code is longer than the product code."
   - id: deploy
-    title: "Zero drops while deploying"
-    s: "Each deploy dropped requests for 35 seconds on average (measured on staging)."
-    t: "Requests had to keep flowing during deploys."
-    a: "I built the measuring script first: 98% of failures came while the new app was booting. So I switched to blue/green — run two instances and take the old one down only after the new one is ready."
-    r: "0 drops in 1,108 probes in production."
+    title: "Zero drops during deploys"
+    s: "Every deploy left the server unresponsive for more than 30 seconds."
+    t: "Requests had to keep working while a deploy ran."
+    a: "I first wrote a script to measure the drop, split the failures by kind and found the cause was the time the new app took to boot. Then I moved to blue/green, which stops the old app only after the new one is ready."
+    r: "0 drops across 1,108 production probes."
     more: "/blog/pawloop-zero-downtime-deploy"
   - id: chat
     title: "Message numbers that never collide"
-    s: "In family and crew chat, many people send to one room at once."
-    t: "Message numbers must never collide or be skipped."
-    a: "Each room issues its numbers atomically (LAST_INSERT_ID), and the per-room number, not the auto-increment id, is the cursor."
-    r: "Pinned by a real-MySQL test in which 20 people send to one room at once."
-    more: "/blog/pawloop-notes#채팅-범용-방-http-전송과-폴링-방별-순번"
-  - id: ai
-    title: "No wrong numbers in the AI summary"
-    s: "An AI summarizes the week's walks in two sentences."
-    t: "Numbers made up by the LLM must not reach users."
-    a: "Any sentence with a number that is not in its input is dropped; the same input is never sent twice, and there is a daily call cap."
-    r: "Summaries only show numbers from real records, and the cost stays under a cap."
+    s: "Chat polls only for numbers after the last one the app received, so a number that shows up late is never fetched."
+    t: "Numbers could not collide or go missing when many people send at once, and a resend had to be stored only once."
+    a: "Each room numbers messages with one statement whose row lock lasts until commit, so numbering order matches commit order. A unique constraint decides resends."
+    r: "On real MySQL, 20 threads sending to one room at once get 1 through 20, each exactly once."
+    more: "/blog/pawloop-chat-sequence"
+  - id: tests
+    title: "Changes that don't break things"
+    s: "One day the local check script reported green without running a single test."
+    t: "A green result had to be something I could trust."
+    a: "I revert the code a test guards to watch it go red, build mocks from the API contract and check config files with the real tools."
+    r: "The local check now reports how many tests actually ran and goes red when it cannot name a number."
+    more: "/blog/pawloop-test-trust"
   - id: location
-    title: "Location data in one place"
-    s: "As a walking app, coordinates could leave the device in many places."
-    t: "The paths by which location data leaves had to be controlled."
-    a: "The nine places where coordinates leave the device go through one policy, and photos are re-encoded before upload to strip their location (EXIF)."
-    r: "Every path for location data is managed in one place."
-    more: "/blog/pawloop-notes#위치정보-좌표가-기기를-떠나는-자리를-한-곳으로"
+    title: "Location data leaves through one gate"
+    s: "Going through the code by hand I found five places that sent coordinates. A full survey found nine."
+    t: "Whether a build sends coordinates had to be something a check could count, not something people remember."
+    a: "Every request that carries coordinates passes one policy that is switched at build time, and photos are re-encoded with their EXIF cleared."
+    r: "A source check catches any send that skips the policy, and coordinates leaking through Android backup were stopped too."
+    more: "/blog/pawloop-location-gate"
+  - id: ai
+    title: "No wrong numbers in AI summaries"
+    s: "An LLM sums up the week's walks in two sentences, right under a card computed by rules."
+    t: "The two cards could not disagree because the model invented numbers or repeated stale ones."
+    a: "Rules produce the numbers. A reply with a number that is not in the input, or a day with no walk, is dropped, and the same input is never sent twice."
+    r: "Old sentences are not shown once the numbers change, and model calls stay within a daily cap."
+    more: "/blog/pawloop-ai-summary-guard"
 ---
 
 import Gallery from '../../../components/Gallery.astro';
@@ -103,9 +99,9 @@ import Gallery from '../../../components/Gallery.astro';
 />
 
 ## What I can bring to your team
-- **I can take a new service to release on my own.** I have carried one from planning documents through app, server, infrastructure and store release.
-- **I write code that changes safely.** I lay the tests down first and check, by reverting, that they actually catch failures.
-- **I treat operations with numbers.** I measure problems that are easy to shrug off, like brief drops, find the cause, fix it and measure again.
+- I can take a new service to release on my own. I have carried one from planning documents through app, server, infrastructure and store release.
+- I write code that changes safely. I lay the tests down first and check, by reverting the code, that they actually catch failures.
+- I treat operations with numbers. I measure problems that are easy to shrug off, like brief drops, find the cause, fix it and measure again.
 
 ## Next
 - I do not yet know the throughput limit; measuring it with a load test is next.
@@ -113,4 +109,4 @@ import Gallery from '../../../components/Gallery.astro';
 
 ---
 
-The design and measurements are written up in the [Pawloop design notes](/blog/pawloop-notes) (in Korean). The source is public on [GitHub](https://github.com/sanghyunbang/pawloop); figures follow the repository README (measured 2026-10-22).
+Each item under What I built links to a longer write-up (in Korean). The source is public on [GitHub](https://github.com/sanghyunbang/pawloop), and the figures follow the repository README as measured on 22 October 2026.
