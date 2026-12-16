@@ -41,6 +41,7 @@ star:
     r: "글마다 경로가 지도에 그려집니다. 다만 세 저장소에 나눠 쓰는 일을 묶는 장치는 없었습니다."
     more: "/blog/oreum-route-segments"
 ---
+import Figure from '../../../components/Figure.astro';
 
 import Clip from '../../../components/Clip.astro';
 
@@ -66,6 +67,25 @@ import Clip from '../../../components/Clip.astro';
   height={714}
   label="지도와 산악 예보 시연 영상(소리 없음)"
   caption="지도와 산악 예보, 24초, 소리 없음"
+/>
+
+## 시스템 구성
+
+<Figure
+  src="/img/projects/oreum/architecture-cover.svg"
+  width={1200}
+  height={675}
+  alt="오름 시스템 구성도. 가운데에 웹(React)과 그 아래 Spring Boot 단일 앱이 있고, 왼쪽에 CRA 개발 프록시와 VWorld 등산로, 기상청 API허브, S3와 CloudFront, 네이버, 구글 OAuth, Flutter 앱이, 오른쪽에 카카오 지도, 아임포트, MySQL, MongoDB, Redis, 서버 메모리가 있습니다. 금색 상자와 화살표가 맡은 부분이고, 번호 ①–⑧은 본문 두 흐름의 번호입니다."
+/>
+
+## 데이터를 어디에 두었나
+
+<Figure
+  src="/img/projects/oreum/data.svg"
+  width={1000}
+  height={740}
+  alt="데이터 배치도. 왼쪽 MySQL 묶음에 users, boards, posts, post_media, comments 표와 팀원 표 묶음, 가운데에 MongoDB 큐레이션 구간 문서와 사용을 멈춘 curation_details 표, 오른쪽에 Redis 예보 키, 서버 메모리의 산 지점 목록, S3가 있습니다. 아래는 마커 3개가 지점과 길이 번갈아 오는 구간 5개가 되는 경로 구간 모델입니다."
+  caption="저장소 배치와 경로 구간 모델 — 팀 공유 SQL 문서와 매퍼 기준"
 />
 
 ## 회사에 기여할 수 있는 것

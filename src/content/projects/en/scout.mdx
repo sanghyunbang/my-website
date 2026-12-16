@@ -10,10 +10,10 @@ role: "Solo. Planning, valuation engine, server, app, admin screens"
 tech: [Kotlin, Spring Boot, PostgreSQL, Flyway, Testcontainers, Flutter, React, Next.js]
 highlight: "LLM costs are capped per use with a call log as features grow, and LLM proposals whose evidence is not in the input data are filtered out before they can touch the valuation."
 order: 2
-cover: /img/projects/scout/llm-flow.en.svg
+cover: /img/projects/scout/architecture.svg
 coverWidth: 1200
-coverHeight: 675
-coverAlt: "How an LLM proposal reaches the valuation in SCOUT: the LLM advisor reads a new filing and proposes an assumption change with evidence; the evidence is checked against that stock's input data, then the proposal passes the parameter gate (approve, reject, auto-apply) before reaching the valuation engine and the app. Every LLM call goes through a gateway with per-use daily and monthly cost caps and a call log."
+coverHeight: 700
+coverAlt: "SCOUT system diagram (labels in Korean): app, web and console → Spring Boot API → Kotlin engine and PostgreSQL; model inputs change only through the approval gate"
 ogImage: /img/projects/scout/og.jpg
 links: []
 star:
@@ -21,7 +21,7 @@ star:
     title: "LLM spending under control"
     s: "As LLM features grow, it gets hard to see where the money goes."
     t: "Spending had to stay under caps as features grew."
-    a: "Every AI call goes through a single gateway, with per-use daily and monthly cost caps and a call log; a use case without a cap is never called."
+    a: "AI calls are routed through a gateway with daily and monthly cost caps per use and a call log. A use without a cap is never called."
     r: "Spending stays under the caps, and what was spent where is traceable."
   - id: evidence
     title: "LLM proposals without evidence never reach the valuation"
@@ -44,6 +44,7 @@ star:
     a: "Fair value is shown as a range; buying above it brings up a pause question and a checklist, and the decision is recorded."
     r: "Every buy decision leaves a check and a record to look back on."
 ---
+import Figure from '../../../components/Figure.astro';
 
 import Gallery from '../../../components/Gallery.astro';
 
@@ -60,6 +61,32 @@ import Gallery from '../../../components/Gallery.astro';
     { src: '/img/projects/scout/app-report.webp', alt: 'Stock report (PRO, simple mode): pick a scenario on a bear-to-bull ladder.', caption: '2, Stock report', width: 872, height: 1600 },
     { src: '/img/projects/scout/app-fomo-intervention.webp', alt: 'Buy review: when the price is above fair value, the app pauses the user with three self-check questions about urgency, paying above fair value and following others’ pace.', caption: '3, Buy review', width: 739, height: 1600 },
   ]}
+/>
+
+## Operations console
+
+<Figure
+  src="/img/projects/scout/console-workbench.webp"
+  width={1475}
+  height={1600}
+  alt="Operations console, stock workbench: P25–P75 ranges per scenario and the Monte Carlo per-share value distribution for the selected scenario (Korean UI)."
+  caption="Stock workbench — P25–P75 ranges per scenario and the Monte Carlo per-share value distribution for the selected scenario, with company, scenario and quant notes. Stock, figures and notes masked (mock data, Korean UI)."
+/>
+
+<Figure
+  src="/img/projects/scout/console-freshness.webp"
+  width={1600}
+  height={880}
+  alt="Data freshness: each stock is judged by the gap between the parameter's base quarter and the latest filed quarter (Korean UI)."
+  caption="Data freshness — each stock is judged by the gap between the parameter's base quarter and the latest filed quarter (behind by two or more quarters — proposal target, one quarter behind — warning, unknown, not collected, fresh). Ingestion status separates missing data from not-yet-loaded data (Korean UI)."
+/>
+
+<Figure
+  src="/img/projects/scout/console-param-gate.webp"
+  width={1600}
+  height={1240}
+  alt="Parameter gate: proposals from manual edits, automatic ingestion, the LLM advisor and reference data all pass through one queue (Korean UI)."
+  caption="Parameter gate — proposals from manual edits, automatic ingestion, the LLM advisor and reference data all pass through one queue. Each ends as approved and applied, rejected with a reason, auto-applied, or held for a person (Korean UI)."
 />
 
 ## What I can bring to your team

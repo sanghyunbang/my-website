@@ -81,6 +81,7 @@ star:
     r: "Old sentences are not shown once the numbers change, and model calls stay within a daily cap."
     more: "/blog/pawloop-ai-summary-guard"
 ---
+import Figure from '../../../components/Figure.astro';
 
 import Gallery from '../../../components/Gallery.astro';
 
@@ -96,6 +97,36 @@ import Gallery from '../../../components/Gallery.astro';
     { src: '/img/projects/pawloop/01-map.webp', alt: 'Map screen: pet-friendly places filtered by category (walking trails, vets, cafés & restaurants, destinations)', caption: 'Map', width: 900, height: 1950 },
     { src: '/img/projects/pawloop/02-home.webp', alt: "Home screen: the dog's profile, today's walk count, distance and time, and today's care items", caption: 'Home', width: 900, height: 1950 },
   ]}
+/>
+
+## System overview
+
+<Figure
+  src="/img/projects/pawloop/architecture.en.svg"
+  width={1000}
+  height={1046}
+  alt="The Flutter app connects to Caddy over HTTPS 443, and Caddy forwards to the Spring Boot app on the same EC2 instance. Spring Boot uses a MySQL container on the same instance (data on a separate EBS volume), S3, SES, FCM, social sign-in providers and public-data APIs. Production config is fetched from SSM at boot. CI does not deploy; deploys are manual over SSH."
+  caption="Production setup — as of GitHub main b0f89f6"
+/>
+
+## Server and data
+
+<Figure
+  src="/img/projects/pawloop/erd.en.svg"
+  width={1000}
+  height={952}
+  alt="Pawloop data overview. It shows the main tables out of 38 (Flyway) and their relations. The chat group (chat_room, chat_room_member, chat_message) attaches to tables outside it only through references without FKs. Rooms point to family groups and crews through origin_kind and origin_ref, and members point to users through user_id. Unique constraints that make walk and chat-message resends idempotent are marked in gold."
+  caption="Data overview — main tables out of 38 (Flyway V1–V3)"
+/>
+
+### Chat: generic rooms, HTTP send with polling, per-room sequence
+
+<Figure
+  src="/img/projects/pawloop/chat-change-feed.webp"
+  width={636}
+  height={259}
+  alt="The lower part of the same chat room, twice. On the left, a message another member sent at 00:20 is at the bottom. On the right, after that member deletes it, the same place shows a 'message deleted' tombstone. The changed bubble is outlined in gold."
+  caption="Left: the message as received, right: the same place after the sender deleted it — emulator, test accounts (Korean UI)"
 />
 
 ## What I can bring to your team

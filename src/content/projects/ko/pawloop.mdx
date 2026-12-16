@@ -80,6 +80,7 @@ star:
     r: "숫자가 바뀐 뒤의 옛 문장은 내보내지 않고, 모델 호출은 하루 상한 안에 묶입니다."
     more: "/blog/pawloop-ai-summary-guard"
 ---
+import Figure from '../../../components/Figure.astro';
 
 import Gallery from '../../../components/Gallery.astro';
 
@@ -95,6 +96,36 @@ import Gallery from '../../../components/Gallery.astro';
     { src: '/img/projects/pawloop/01-map.webp', alt: '지도 화면: 반려동반 장소를 카테고리(산책로, 동물병원, 카페, 식당, 여행지)로 걸러 보는 지도', caption: '지도', width: 900, height: 1950 },
     { src: '/img/projects/pawloop/02-home.webp', alt: '홈 화면: 반려견 프로필, 오늘 산책 횟수, 거리, 시간, 오늘의 케어 항목', caption: '홈', width: 900, height: 1950 },
   ]}
+/>
+
+## 시스템 구성
+
+<Figure
+  src="/img/projects/pawloop/architecture.svg"
+  width={1000}
+  height={1046}
+  alt="Flutter 앱은 HTTPS 443으로 Caddy에 붙고, Caddy가 같은 EC2의 Spring Boot 앱으로 넘깁니다. Spring Boot는 같은 EC2의 MySQL 컨테이너(데이터는 별도 EBS), S3, SES, FCM, 소셜 로그인 공급자, 공공데이터 API를 씁니다. 운영 설정은 부팅 때 SSM에서 받습니다. CI는 배포하지 않고, 배포는 SSH로 수동입니다."
+  caption="운영 구성 — GitHub main b0f89f6 기준"
+/>
+
+## 서버와 데이터
+
+<Figure
+  src="/img/projects/pawloop/erd.svg"
+  width={1000}
+  height={952}
+  alt="Pawloop 데이터 개요. Flyway 기준 38개 표 중 주요 표와 관계를 그렸습니다. 채팅 묶음(chat_room, chat_room_member, chat_message)은 묶음 밖의 표에 FK 없이 참조로만 붙습니다. 방은 origin_kind, origin_ref로 가족 그룹과 크루를, 멤버는 user_id로 사용자를 가리킵니다. 산책과 채팅 메시지의 재전송을 멱등하게 만드는 유니크 제약을 금색으로 표시했습니다."
+  caption="데이터 개요 — Flyway V1–V3 기준 38개 표 중 주요 표"
+/>
+
+### 채팅: 범용 방, HTTP 전송과 폴링, 방별 순번
+
+<Figure
+  src="/img/projects/pawloop/chat-change-feed.webp"
+  width={636}
+  height={259}
+  alt="같은 채팅방 화면의 아래쪽 두 장. 왼쪽은 다른 멤버가 00:20에 보낸 '이 말은 곧 지울게요'가 맨 아래에 있고, 오른쪽은 그 멤버가 말을 지운 뒤 같은 자리가 '삭제된 메시지예요'로 바뀌었습니다. 바뀐 말풍선은 금색 테두리로 표시했습니다."
+  caption="왼쪽: 받은 말, 오른쪽: 상대가 지운 뒤 같은 자리 — 에뮬레이터, 테스트 계정"
 />
 
 ## 회사에 기여할 수 있는 것

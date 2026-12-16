@@ -21,10 +21,11 @@ period: "2025년 11월부터 2026년 1월까지 팀 프로젝트, 2026년 2월 �
 tech: [Java 21, Spring Boot 3.5, Spring Cloud Gateway, Spring Security, JWT, OAuth2, OPA, Kafka, Redis, Resilience4j, OpenFeign, JPA, MySQL]
 highlight: "권한이 바뀐 사용자를 토큰이 만료되기 전에 막도록, 토큰에는 굵은 권한만 두고 정지와 탈퇴, 판매자 승인은 이벤트로 OPA의 판단 자료에 반영하는 길을 만들었습니다."
 order: 3
-cover: /img/projects/baro-farm/flow.svg
+cover: /img/projects/baro-farm/architecture.svg
 coverWidth: 1200
 coverHeight: 675
-coverAlt: "BARO FARM에서 맡은 인증, 인가 경계. 상태가 바뀌면 회원, 인증 서비스가 Kafka로 이벤트를 보내고, 정책 번들 서비스가 정책 데이터를 다시 만들어 OPA가 10–60초마다 가져갑니다. 요청이 오면 API 게이트웨이가 인증한 뒤 OPA에 인가를 묻고, 2초 제한, 서킷브레이커, 벌크헤드를 두어 판단할 수 없으면 503으로 닫습니다."
+coverAlt: "BARO FARM 시스템 구성도 — 금색이 맡은 부분: API Gateway의 인증, 인가 필터, OPA 서버와 정책 번들 서비스, auth-service, seller-service의 판매자 부분. 회색은 팀원이 맡은 서비스와 플랫폼"
+coverCaption: 발표 시점(커밋 78eaa987) 구성 · 금색 = 맡은 부분
 ogImage: /img/projects/baro-farm/og.jpg
 metrics:
   - value: "84"
@@ -70,9 +71,40 @@ star:
     r: "OPA를 기다리는 시간은 2초로 묶었지만, 장애를 일부러 내서 확인하지는 못했습니다."
     more: "/blog/baro-farm-opa-fail-closed"
 ---
+import Figure from '../../../components/Figure.astro';
 
 ## 팀에서
 주문과 결제, 재고, 정산, AI 추천과 검색, 배포 인프라는 팀원들이 맡았습니다. 저는 로그인과 권한을 맡으면서, 처음 다뤄 본 쿠버네티스 인프라와 부하 시험(k6)을 팀원들에게 배워 가며 제 서비스의 배포 설정을 직접 고쳤습니다.
+
+## 요청 하나가 지나가는 길
+
+<Figure
+  src="/img/projects/baro-farm/request-path.svg"
+  width={1000}
+  height={668}
+  alt="요청 하나의 인가 경로. 브라우저가 쿠키를 실어 보낸 요청은 API Gateway의 라우트 필터인 Authentication 필터와 OpaAuthorization 필터를 차례로 지나고, 게이트웨이에는 기본 필터(RateLimiter, Retry, CircuitBreaker)도 걸려 있습니다(합친 실행 순서는 확인하지 않음). 인가 필터는 OPA에 request, subject, route.service를 보내 결과를 받고, true이면 하류 서비스로 라우팅합니다. 토큰 검증 실패는 401, 정책 결과 false나 결과 없음은 403, OPA 오류, 2초 초과, 서킷 열림, 벌크헤드 포화는 503입니다. 토큰이 없으면 들어온 X-User-* 헤더를 그대로 둔 채 통과합니다."
+  caption="게이트웨이 78eaa987, 403은 정책이 기본 거부였던 01-22~01-26 기준"
+/>
+
+## 상태가 바뀌면
+
+<Figure
+  src="/img/projects/baro-farm/state-propagation.svg"
+  width={1000}
+  height={808}
+  alt="판매자 승인 한 번의 전파 시퀀스. 관리자가 판매자 상태 변경을 요청하면 auth-service가 트랜잭션 안에서 users.user_type을 SELLER로 바꾸고, 커밋 전에 opa-hotlist-events 토픽으로 subjectId를 키로 이벤트를 보냅니다(결과를 기다리지 않음). opa-bundle은 이벤트를 소비해 eventId로 중복을 거르고 bundle.tar.gz를 다시 쓰며, OPA는 10–60초 간격의 폴링으로 번들을 가져가 활성화합니다. seller-service도 같은 이벤트를 소비해 seller_status를 갱신합니다. 발표 커밋의 정책은 기본 허용이고, 판매자 승인 규칙은 01-26에 지웠습니다."
+  caption="판매자 승인 한 번의 전파 — 78eaa987 기준"
+/>
+
+## 회원과 인증 데이터
+
+<Figure
+  src="/img/projects/baro-farm/erd.svg"
+  width={1000}
+  height={676}
+  alt="회원, 인증 서비스의 표. users를 중심으로 auth_credential(1:1, 이메일 가입자만), oauth_account(1:N), refresh_token(1:1, 사용자당 1개)이 user_id로, outbox_event가 aggregate_id(사용자 id 문자열)로 논리적으로 이어지고, email_verification은 사용자와 연결되지 않은 이메일 기준 표입니다. 오른쪽에는 발표 시점 별도 서비스였던 seller-service의 seller(users와 1:1, hotlist 이벤트로 동기화)와 팀원이 맡은 farm, 그리고 표가 아닌 OPA 번들 데이터(hotlist 사용자, 판매자, 서비스, 역할별 규칙)가 있습니다."
+  caption="회원, 인증 서비스의 표와 OPA 번들 데이터 — 78eaa987"
+/>
 
 ## 회사에 기여할 수 있는 것
 - 여러 서비스로 나뉜 시스템에서 로그인과 권한의 경계를 맡을 수 있습니다. 토큰, 게이트웨이, 정책 엔진, 이벤트 전파를 한 흐름으로 설계해 봤습니다.

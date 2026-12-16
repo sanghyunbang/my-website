@@ -21,10 +21,11 @@ period: "November 2025 to January 2026 team project, team repository cleanup in 
 tech: [Java 21, Spring Boot 3.5, Spring Cloud Gateway, Spring Security, JWT, OAuth2, OPA, Kafka, Redis, Resilience4j, OpenFeign, JPA, MySQL]
 highlight: "To stop users whose rights changed before their tokens expire, kept only coarse roles in tokens and built a path that carries suspensions, withdrawals and seller approvals into OPA's decision data as events."
 order: 3
-cover: /img/projects/baro-farm/flow.en.svg
+cover: /img/projects/baro-farm/architecture.en.svg
 coverWidth: 1200
 coverHeight: 675
-coverAlt: "The auth boundary I owned in BARO FARM. When a user's status changes, the member/auth service sends an event through Kafka and the policy bundle service rebuilds the policy data, which OPA pulls every 10–60 s. When a request comes in, the API gateway authenticates it and asks OPA, with a 2 s limit, a circuit breaker and a bulkhead, failing closed with 503 when it cannot decide."
+coverAlt: "BARO FARM system diagram — gold marks my part: the gateway's auth filters, the OPA server and policy bundle service, auth-service and the seller part of seller-service; grey marks teammates' services and platform"
+coverCaption: As of the final presentation (commit 78eaa987) · gold = my part
 ogImage: /img/projects/baro-farm/og.jpg
 metrics:
   - value: "84"
@@ -70,9 +71,40 @@ star:
     r: "Waiting on OPA is capped at 2 seconds, but I never caused an outage on purpose to check it."
     more: "/blog/baro-farm-opa-fail-closed"
 ---
+import Figure from '../../../components/Figure.astro';
 
 ## On the team
 Teammates owned ordering and payments, inventory, settlement, AI recommendation and search, and the deployment infrastructure. While owning the auth boundary, I learned the Kubernetes infrastructure and load testing (k6) from teammates and fixed my own services' deployment settings myself.
+
+## How one request is authorized
+
+<Figure
+  src="/img/projects/baro-farm/request-path.en.svg"
+  width={1000}
+  height={668}
+  alt="The authorization path of one request. A request from the browser with its cookie passes the gateway's route filters, the Authentication filter and then the OpaAuthorization filter; the gateway also has default filters (RateLimiter, Retry, CircuitBreaker), and the combined execution order was not verified. The authorization filter sends request, subject and route.service to OPA and, on true, routes to the downstream service. A token that fails validation returns 401, false or no result returns 403, and an OPA error, a delay over 2 s, an open circuit or a full bulkhead returns 503. Without a token, the request passes with the incoming X-User-* headers kept."
+  caption="Gateway at 78eaa987, the 403 path applies to 01-22–01-26, when the policy denied by default"
+/>
+
+## When a status changes
+
+<Figure
+  src="/img/projects/baro-farm/state-propagation.en.svg"
+  width={1000}
+  height={808}
+  alt="Sequence of one seller approval propagating. An admin requests a seller status change; inside a transaction, auth-service sets users.user_type to SELLER and, before the commit, sends an event to the opa-hotlist-events topic keyed by subjectId, without awaiting the result. opa-bundle consumes the event, drops duplicates by eventId and rewrites bundle.tar.gz; OPA pulls the bundle by polling every 10–60 s and activates it. seller-service consumes the same event and updates seller_status. At the presentation commit the policy allowed by default, and the seller-approval rule had been removed on 01-26."
+  caption="One seller approval propagating — as of 78eaa987"
+/>
+
+## Member and auth data
+
+<Figure
+  src="/img/projects/baro-farm/erd.en.svg"
+  width={1000}
+  height={676}
+  alt="Tables of the member/auth service. Around users, auth_credential (1:1, email sign-ups only), oauth_account (1:N), refresh_token (1:1, one per user) are linked logically by user_id, and outbox_event by aggregate_id (the user id as a string); email_verification is keyed by email and not linked to a user. On the right are seller from seller-service, a separate service at presentation time (1:1 with users, synced by hotlist events), farm, built by teammates, and the OPA bundle data, which is not tables (hotlist users and sellers, rules by service and role)."
+  caption="Tables of the member/auth service and the OPA bundle data — 78eaa987"
+/>
 
 ## What I can bring to your team
 - I can own login and permissions in a system split into services. I have designed tokens, the gateway, the policy engine and event propagation as one flow.

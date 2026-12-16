@@ -41,6 +41,7 @@ star:
     r: "Each post's route is drawn on the map, but nothing tied the writes to the three stores together."
     more: "/blog/oreum-route-segments"
 ---
+import Figure from '../../../components/Figure.astro';
 
 import Clip from '../../../components/Clip.astro';
 
@@ -66,6 +67,25 @@ The map: search for a mountain to see forecast cards by date and time and the tr
   height={714}
   label="Demo video of the map and mountain forecast (no sound)"
   caption="Map and mountain forecast, 24 s, no sound, Korean UI"
+/>
+
+## System overview
+
+<Figure
+  src="/img/projects/oreum/architecture-cover.en.svg"
+  width={1200}
+  height={675}
+  alt="OREUM system diagram. The React web client sits in the middle above a single Spring Boot app. On the left are the CRA dev proxy and VWorld trails, the KMA API Hub, S3 with CloudFront, Naver/Google OAuth and the Flutter app; on the right are Kakao Maps, Iamport, MySQL, MongoDB, Redis and server memory. Gold boxes and arrows mark my part, and the numbers ①–⑧ match the two flows on this page."
+/>
+
+## Where the data lives
+
+<Figure
+  src="/img/projects/oreum/data.en.svg"
+  width={1000}
+  height={740}
+  alt="Data placement diagram. On the left, the MySQL group with the users, boards, posts, post_media and comments tables and a folded group of teammates' tables; in the middle, the MongoDB curation segment document and the retired curation_details table; on the right, the Redis forecast key, the in-memory mountain list and S3. Below, the route segment model: three markers become five segments that alternate between points and paths."
+  caption="Where data lives, and the route-segment model — per the team's shared SQL notes and mappers"
 />
 
 ## What I can bring to your team

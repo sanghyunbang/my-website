@@ -65,16 +65,53 @@ star:
     r: "The full scan and the per-row subquery are gone from the execution plan, and candidates come from the FULLTEXT index."
     more: "/blog/heat-trip-search-fulltext"
 ---
-
+import Gallery from '../../../components/Gallery.astro';
 import Figure from '../../../components/Figure.astro';
 
-## How recommendation works
+
+
+## System overview
 
 <Figure
-  src="/img/projects/heat-trip/recommend-flow.en.svg"
-  width={1200}
-  height={560}
-  alt="One recommendation. Given the mood input from the app, the LLM on the recommendation server picks two groups from 95 categories; Spring uses them to find places among about 50,000 real Tourism Organization sites and ranks them with a score of 0.6 × trait match + 0.4 × popularity. No place list goes into the prompt, so the LLM cannot invent a place."
+  src="/img/projects/heat-trip/architecture.en.svg"
+  width={1000}
+  height={924}
+  alt="HeatTrip system architecture. The Flutter app calls the Spring server over REST, and for place details the app calls the Tourism Organization API directly. Spring uses MySQL, S3 with CloudFront, the Tourism Organization collection API and Kakao Local, and recommendations go through the Python recommendation server to OpenAI. Gold is mine, grey is Teammates A and B, teal is 2026 solo additions, and the OAuth2 providers are dashed because they exist only on the server."
+  caption="2025 team setup and 2026 solo additions (teal) — backend 47d161f/034c3dc, app 5313bc7"
+/>
+
+## Recommendation: what the LLM picks and what Spring does
+
+<Figure
+  src="/img/projects/heat-trip/recommend.en.svg"
+  width={1000}
+  height={938}
+  alt="Sequence of one recommendation (v2). The app sends emotion values and goal keywords to Spring, and Spring passes only the emotion values and keywords — no places — to the Python recommendation server. The recommendation server asks OpenAI with a closed list of 95 categories and returns validated category labels. Spring maps the labels to cat3 codes, reads candidates from MySQL, sorts them with its scoring formula and returns them to the app. A note in the figure: pad and energy are integers in the server DTO, so truncated values are used in steps 2 and 10."
+  caption="One recommendation (v2, store 1.0.0(3)) — code lines at 034c3dc"
+/>
+
+## Place data: collection and model
+
+<Figure
+  src="/img/projects/heat-trip/data.en.svg"
+  width={1000}
+  height={912}
+  alt="Place data collection order and overview ERD. Collection runs Tour API area list → clean and truncate → batch save to places, then branches into Kakao link and coordinate backfill, and CAT3 trait snapshot → search_text (2026). Below are the main tables of the place catalog (places, place_traits, place_trait_snapshots, place_features, place_kakao_links), emotion categories, emotion feedback, and users and content, with solid lines for foreign keys and dashed lines for logical keys without a foreign key."
+  caption="How place data is collected, and the main tables — counts from the local DB on 2026-10-01"
+/>
+
+## 2026 solo refactoring
+
+<Gallery
+  caption="2026 solo refactoring app (not released), local backend, demo data, captured 2026-10-01, Korean UI"
+  cols={4}
+  ratio="720/1516"
+  images={[
+    { src: '/img/projects/heat-trip/refactor-2026/02-today-checkin.webp', alt: 'Today tab: “How do you feel today” — six emotion cards (joy, sadness, anxiety, anger, calm, excitement) and an intensity scale of 1–5, with a record button in the middle of the bottom tab bar (Korean UI)', caption: 'Today, emotion check-in', width: 720, height: 1516 },
+    { src: '/img/projects/heat-trip/refactor-2026/10-explore-search-list.webp', alt: 'Explore tab: emotion chips and keyword search (DMZ), list/map toggle, and a result list with a record button on each place (Korean UI)', caption: 'Explore, search list', width: 720, height: 1516 },
+    { src: '/img/projects/heat-trip/refactor-2026/12-feed-my-records.webp', alt: 'Feed tab, My records: a monthly emotion calendar with a streak counter and a diary card with a photo (demo data, Korean UI)', caption: 'Feed, my records', width: 720, height: 1516 },
+    { src: '/img/projects/heat-trip/refactor-2026/13-feed-together.webp', alt: 'Feed tab, Together: anonymous or handle-based emotion cards with reactions (me too, cheering you on, you look calm) and comments (demo data, Korean UI)', caption: 'Feed, together', width: 720, height: 1516 },
+  ]}
 />
 
 ## What I can bring to your team

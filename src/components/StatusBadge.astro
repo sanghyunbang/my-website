@@ -14,7 +14,7 @@ interface Props {
 const { slug, lang } = Astro.props;
 const t = useT(lang);
 const { status, note } = getProjectStatus(slug);
-const text = [t(`status.${status}`), note?.[lang]].filter(Boolean).join(' · ');
+const text = note?.[lang] ? `${t(`status.${status}`)} (${note[lang]})` : t(`status.${status}`);
 
 const tone: Record<ProjectStatus, { pill: string; dot: string }> = {
   live: { pill: 'border-emerald-200 bg-emerald-50 text-emerald-800', dot: 'bg-emerald-500' },
