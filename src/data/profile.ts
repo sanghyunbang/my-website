@@ -81,12 +81,16 @@ const HEADLINE: L10n = {
   en: 'I take work that starts from nothing all the way to release, and I show that it is done with tests.',
 };
 
-/** 홈 "이런 일을 맡길 수 있습니다" 한 칸: 능력 → 근거 → 맡기면 얻는 것 */
+/**
+ * 홈 "이런 일을 맡길 수 있습니다" 한 칸: 능력 한 줄 + 근거 칩.
+ * 근거 칩은 프로젝트 상세의 STAR 카드(#star-<id>)나 공개 저장소로 간다. 말로만 쓰지 않는다(본인 지적 2026-12-16).
+ */
 export interface Capability {
   id: string;
   title: L10n;
-  body: L10n;
-  give: L10n;
+  line: L10n;
+  /** href: '/'로 시작하면 사이트 안(ko 경로, localize로 바꿔 씀), http면 바깥 */
+  evidence: { label: L10n; href: string }[];
 }
 
 export const positioning = {
@@ -112,62 +116,50 @@ export const positioning = {
     {
       id: 'zero-to-release',
       title: { ko: '바탕이 없는 일을 출시까지', en: 'From nothing to release' },
-      body: {
-        ko: '회사에서 자사 ERP의 회계 모듈을 참고할 바탕 없이 맡아, 기존 회계 프로그램을 직접 써 보며 범위를 정하고 설계부터 테스트까지 혼자 진행하고 있습니다. 개인 프로젝트 Pawloop은 기획, Flutter 앱, Spring Boot 서버, AWS 인프라를 혼자 만들어 원스토어에 출시했습니다.',
-        en: 'At work I took on an ERP accounting module with no groundwork to build on: I scoped it by using existing accounting software myself, and I am carrying it from design through testing on my own. My personal project Pawloop — planning, Flutter app, Spring Boot server, AWS infrastructure — I built alone and released on ONE store.',
-      },
-      give: {
-        ko: '새 서비스나 모듈을 범위 정하기부터 맡길 수 있습니다.',
-        en: 'You can hand me a new service or module from the scoping stage.',
-      },
+      line: { ko: '범위 정하기부터 출시까지 혼자 끌고 갑니다.', en: 'I carry work from scoping to release on my own.' },
+      evidence: [
+        { label: { ko: 'ERP 회계 모듈 · 바탕 없이 범위부터', en: 'ERP accounting module · scoped from nothing' }, href: '/projects/erp-accounting#star-scope' },
+        { label: { ko: 'Pawloop · 1인 개발 · 원스토어 출시', en: 'Pawloop · solo · released on ONE store' }, href: '/projects/pawloop#star-release' },
+      ],
     },
     {
       id: 'spec-to-test',
       title: { ko: '요구사항을 확인할 수 있는 명세로', en: 'Requirements you can check' },
-      body: {
-        ko: '회계 모듈에 단위·DB 통합 테스트는 있는데 시스템 단계에서 무엇을 시험할지 정할 수 없던 때, 요구사항을 FR·NFR 번호와 MUST / MUST NOT 문장의 명세로 다시 써 시험할 것부터 정했습니다. 사용자 흐름은 Playwright E2E로 자동 확인합니다. Pawloop은 테스트 4,363개(앱 2,351 · 서버 2,012)로 변경마다 회귀를 잡습니다.',
-        en: 'When the accounting module had unit and DB integration tests but no way to decide what to test at the system level, I rewrote the requirements as specs with FR/NFR numbers and MUST / MUST NOT sentences, which settled what to test. User flows are checked automatically with Playwright E2E. In Pawloop, 4,363 tests (2,351 app · 2,012 server) catch regressions on every change.',
-      },
-      give: {
-        ko: '"다 됐다"를 말이 아니라 테스트로 보여 드립니다.',
-        en: 'I show “done” with tests, not with words.',
-      },
+      line: { ko: '"다 됐다"를 말이 아니라 테스트로 보여 줍니다.', en: 'I show “done” with tests, not words.' },
+      evidence: [
+        { label: { ko: 'ERP 회계 모듈 · 명세 주도 개발 · E2E', en: 'ERP accounting module · spec-driven · E2E' }, href: '/projects/erp-accounting#star-sdd' },
+        { label: { ko: 'Pawloop · 테스트 4,363개', en: 'Pawloop · 4,363 tests' }, href: '/projects/pawloop#star-tests' },
+      ],
     },
     {
       id: 'agents',
       title: { ko: 'AI 에이전트와 일하는 체계', en: 'A working system with AI agents' },
-      body: {
-        ko: '회사에서는 여러 코딩 에이전트를 한 화면에서 나란히 돌리고(Herdr), 하루 두 번 봇이 커밋과 PR을 훑어 이슈를 정리합니다(ORCA). E2E가 돌 때 녹화한 화면은 사용 설명 영상이 되고, 화면이 바뀌면 에이전트 스킬·훅으로 영상을 다시 만듭니다. 개인 프로젝트에서는 규칙과 명세를 제가 정하고 구현을 에이전트와 나누며, 이슈 운영 규칙은 Agent Skill로 만들어 공개했습니다.',
-        en: 'At work I run several coding agents side by side (Herdr), and twice a day a bot reads the commits and PRs and tidies the issues (ORCA). Screens recorded while E2E tests run become how-to videos, and when a screen changes the videos are rebuilt with agent skills and hooks. In my own projects I set the rules and specs and split the implementation with agents, and I published my issue-management rules as an Agent Skill.',
-      },
-      give: {
-        ko: '반복 업무를 자동화해 팀이 설계와 검토에 시간을 쓰게 합니다.',
-        en: 'I automate the repetitive work so the team can spend its time on design and review.',
-      },
+      line: { ko: '반복 업무는 에이전트와 봇에 맡기고, 규칙과 검증은 직접 합니다.', en: 'Agents and bots take the repetitive work; I own the rules and the checks.' },
+      evidence: [
+        { label: { ko: 'ERP 회계 모듈 · 이슈 정리 봇 · 병렬 에이전트', en: 'ERP accounting module · issue bot · parallel agents' }, href: '/projects/erp-accounting#star-workflow' },
+        { label: { ko: 'ERP 회계 모듈 · 설명 영상 자동 갱신', en: 'ERP accounting module · self-updating how-to videos' }, href: '/projects/erp-accounting#star-video' },
+        { label: { ko: 'project-system · 공개 Agent Skill', en: 'project-system · public Agent Skill' }, href: 'https://github.com/sanghyunbang/project-system' },
+      ],
     },
     {
       id: 'llm-guards',
       title: { ko: 'LLM 기능에 안전장치를', en: 'Guardrails for LLM features' },
-      body: {
-        ko: 'LLM이 지어낸 값이 사용자에게 나가지 않게 합니다. Pawloop의 AI 주간 요약은 입력에 없는 숫자가 든 문장을 버리고, SCOUT는 쓰임별 하루·월 비용 상한과 호출 기록을 두고 근거가 입력 자료에 없는 제안을 반영 전에 거릅니다. HeatTrip은 LLM이 정해진 95개 분류 안에서만 고르고, 장소는 DB의 실제 관광지에서 찾게 했습니다.',
-        en: 'I keep values an LLM made up from reaching users. Pawloop’s weekly AI summary drops any sentence with a number that is not in its input; SCOUT caps spending per use case per day and month, logs every call, and filters out proposals whose evidence is not in the input before they are applied; HeatTrip lets the LLM choose only from a fixed list of 95 categories and finds the places among real tourist sites in the database.',
-      },
-      give: {
-        ko: 'LLM 기능을 붙여도 비용과 틀린 답이 통제되게 만듭니다.',
-        en: 'When I add LLM features, cost and wrong answers stay under control.',
-      },
+      line: { ko: '지어낸 값과 비용 폭주를 막습니다.', en: 'I keep made-up values and runaway costs out.' },
+      evidence: [
+        { label: { ko: 'SCOUT · 근거 검증 · 비용 상한', en: 'SCOUT · evidence check · cost caps' }, href: '/projects/scout#star-evidence' },
+        { label: { ko: 'HeatTrip · 95개 분류 안에서만', en: 'HeatTrip · only 95 fixed categories' }, href: '/projects/heat-trip#star-llm' },
+        { label: { ko: 'Pawloop · AI 요약 숫자 검사', en: 'Pawloop · number check on AI summaries' }, href: '/projects/pawloop#star-ai' },
+      ],
     },
     {
       id: 'integrity',
       title: { ko: '데이터가 어긋나지 않게', en: 'Data that does not drift' },
-      body: {
-        ko: '동시에 들어온 요청이 같은 번호를 받지 않게 하고(Pawloop 채팅, 20명이 한 방에 동시에 보내는 실제 MySQL 테스트로 고정), 커밋된 일이 다른 서비스에 반드시 알려지게 합니다(BARO FARM 탈퇴 이벤트를 같은 트랜잭션에 쌓는 outbox). Pawloop 배포는 블루/그린으로 바꿔, 운영에서 1,108번 재는 동안 한 번도 끊기지 않았습니다.',
-        en: 'I make sure concurrent requests never get the same number (Pawloop chat, pinned by a real-MySQL test in which 20 people send to one room at once) and that committed changes always reach other services (a transactional outbox for withdrawal events in BARO FARM). After switching Pawloop deploys to blue/green, production saw no drop in 1,108 probes.',
-      },
-      give: {
-        ko: '데이터가 어긋나면 안 되는 업무를 믿고 맡길 수 있습니다.',
-        en: 'You can trust me with work where the data must not drift.',
-      },
+      line: { ko: '동시 요청, 서비스 사이 이벤트, 배포 중에도 데이터를 지킵니다.', en: 'I protect data under concurrent requests, across services and during deploys.' },
+      evidence: [
+        { label: { ko: 'Pawloop · 채팅 번호 원자 발급', en: 'Pawloop · atomic chat numbering' }, href: '/projects/pawloop#star-chat' },
+        { label: { ko: 'BARO FARM · 탈퇴 이벤트 outbox', en: 'BARO FARM · withdrawal outbox' }, href: '/projects/baro-farm#star-outbox' },
+        { label: { ko: 'Pawloop · 무중단 배포 0 / 1,108', en: 'Pawloop · zero-downtime deploys 0 / 1,108' }, href: '/projects/pawloop#star-deploy' },
+      ],
     },
   ] satisfies Capability[],
   /**
@@ -696,14 +688,14 @@ export const resumeProjects: ResumeProject[] = [
       ko: [
         '반려견 산책·가족 케어·커뮤니티 앱을 기획부터 Flutter 앱, Spring Boot 서버, AWS 인프라, 원스토어 출시(2026.09)까지 1인 개발 — 구현은 AI 코딩 에이전트와 나누고 규칙과 명세는 직접 작성',
         '화면 37개 규모의 앱·서버를 테스트 4,363개(앱 2,351 · 서버 2,012)로 지켜 변경마다 회귀를 잡음',
-        '로컬에서 평균 35초 끊기던 배포를 블루/그린으로 바꿔, 운영에서 1,108번 재는 동안 끊김 0',
+        '배포 때마다 평균 35초 끊기던 것(스테이징 측정)을 블루/그린으로 바꿔, 운영에서 1,108번 재는 동안 끊김 0',
         'AI 주간 요약에 실제와 다른 숫자가 나가지 않게, 입력에 없는 숫자가 든 LLM 문장은 버림',
         '방마다 메시지 번호가 겹치지 않게 원자적으로 발급하고, 20명이 한 방에 동시에 보내는 실제 MySQL 테스트로 고정 · 이슈 운영 규칙을 Agent Skill로 만들어 공개',
       ],
       en: [
         'Built a dog-walking, family-care and community app solo, from planning through the Flutter app, Spring Boot server, AWS infrastructure and ONE store release (2026.09) — implementation split with AI coding agents, rules and specs written by me',
         'Kept an app and server of 37 screens safe with 4,363 tests (2,351 app · 2,012 server) that catch regressions on every change',
-        'Moved deploys that dropped for 35 s on average (local measurement) to blue/green — 0 drops in 1,108 probes in production',
+        'Moved deploys that dropped for 35 s on average (measured on staging) to blue/green — 0 drops in 1,108 probes in production',
         'Kept wrong numbers out of the weekly AI summary by dropping any LLM sentence with a number that is not in the input',
         'Issued per-room message numbers atomically so they never collide, pinned by a real-MySQL test in which 20 people send to one room at once · published my issue-management rules as an Agent Skill',
       ],
@@ -858,6 +850,8 @@ export interface ProjectStatusEntry {
 }
 
 export const projectStatus: Record<string, ProjectStatusEntry> = {
+  // 회사 프로젝트(레이시스). 출시 일정은 싣지 않는다
+  'erp-accounting': { status: 'preparing' },
   // 원스토어 출시(2026-09)는 했지만, 2026-11-05 부터 운영 서버를 작업·시연·심사 때만 켜서 "운영 중"이 아니다.
   // 지금은 App Store 출시를 준비 중이다. 서버를 상시로 다시 켜면 'live'로 되돌린다(위 apps.pawloop.status도 같이).
   pawloop: { status: 'preparing', note: { ko: 'App Store', en: 'App Store' } },

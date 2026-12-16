@@ -40,13 +40,55 @@ metrics:
     note: measured 2026-10-22 · tests actually executed
   - value: "0 / 1,108"
     label: probes dropped during blue/green deploys (production)
-    note: before, each deploy dropped 35.2 s on average (local measurement)
+    note: before, each deploy dropped 35.2 s on average (measured on staging)
 links:
   - label: GitHub — sanghyunbang/pawloop
     href: https://github.com/sanghyunbang/pawloop
+star:
+  - id: release
+    title: "From planning to release, alone"
+    s: "I set out to build a dog-walking, family-care and community app on my own."
+    t: "Planning, app, server, infrastructure and store release all had to be done by one person."
+    a: "I wrote the glossary, specs and decision records first and split the implementation with AI coding agents — the Flutter app, the Spring Boot server and a Terraform-managed AWS setup, in one repository."
+    r: "Released an app of 37 screens on ONE store in September 2026."
+  - id: tests
+    title: "Changes that do not break things"
+    s: "As features grew, a fix in one place risked breaking another."
+    t: "Every change had to be checked for regressions."
+    a: "I built the tests around integration tests on a real MySQL and, for each feature, deliberately reverted the code to see the test actually fail."
+    r: "4,363 tests (2,351 app · 2,012 server) run on every change; on the server, the test code is longer than the product code."
+  - id: deploy
+    title: "Zero drops while deploying"
+    s: "Each deploy dropped requests for 35 seconds on average (measured on staging)."
+    t: "Requests had to keep flowing during deploys."
+    a: "I built the measuring script first: 98% of failures came while the new app was booting. So I switched to blue/green — run two instances and take the old one down only after the new one is ready."
+    r: "0 drops in 1,108 probes in production."
+    more: "/blog/pawloop-notes#배포-중-끊김-0초"
+  - id: chat
+    title: "Message numbers that never collide"
+    s: "In family and crew chat, many people send to one room at once."
+    t: "Message numbers must never collide or be skipped."
+    a: "Each room issues its numbers atomically (LAST_INSERT_ID), and the per-room number, not the auto-increment id, is the cursor."
+    r: "Pinned by a real-MySQL test in which 20 people send to one room at once."
+    more: "/blog/pawloop-notes#채팅-범용-방-http-전송과-폴링-방별-순번"
+  - id: ai
+    title: "No wrong numbers in the AI summary"
+    s: "An AI summarizes the week's walks in two sentences."
+    t: "Numbers made up by the LLM must not reach users."
+    a: "Any sentence with a number that is not in its input is dropped; the same input is never sent twice, and there is a daily call cap."
+    r: "Summaries only show numbers from real records, and the cost stays under a cap."
+  - id: location
+    title: "Location data in one place"
+    s: "As a walking app, coordinates could leave the device in many places."
+    t: "The paths by which location data leaves had to be controlled."
+    a: "The nine places where coordinates leave the device go through one policy, and photos are re-encoded before upload to strip their location (EXIF)."
+    r: "Every path for location data is managed in one place."
+    more: "/blog/pawloop-notes#위치정보-좌표가-기기를-떠나는-자리를-한-곳으로"
 ---
 
 import Gallery from '../../../components/Gallery.astro';
+
+## Screens
 
 <Gallery
   caption="ONE store listing screenshots (2.0.0, Korean UI)"
@@ -60,26 +102,6 @@ import Gallery from '../../../components/Gallery.astro';
   ]}
 />
 
-## What I achieved
-
-### From planning to release, alone
-From planning documents and decision records to the Flutter app, the Spring Boot server and a Terraform-managed AWS setup, I took the whole project on my own in one repository and released it on ONE store in September 2026 — 37 screens in all. I split the implementation with AI coding agents, but I wrote the glossary, specs and decision records first and had the agents follow those rules.
-
-### Changes that do not break things
-4,363 tests (2,351 app · 2,012 server) run on every change. On the server the test code is longer than the product code, and most of it is integration tests against a real MySQL. I do not count "I added a test" as evidence: for each feature I deliberately reverted the code to see the test actually fail.
-
-### No drops while deploying
-Deploys used to drop for 35 seconds on average (local measurement). Measuring showed that most failures came not from stopping the old app but from the new one starting up. After switching to blue/green — two app instances, with traffic moved only to the ready one — production saw no drop in 1,108 probes.
-
-### Message numbers that never collide
-In family and crew chat, many people can send to one room at once without numbers colliding or being skipped, because each room issues its numbers atomically. A real-MySQL test in which 20 people send to one room at once pins this behavior.
-
-### No wrong numbers in the AI summary
-An AI summarizes the week's walks in two sentences, and any sentence with a number that is not in its input is dropped. The same input is never sent twice, and a daily cap bounds the cost.
-
-### Location data handled in one place
-The nine places where coordinates can leave the device go through a single policy, and photos are re-encoded before upload to strip their location (EXIF).
-
 ## What I can bring to your team
 - **I can take a new service to release on my own.** I have carried one from planning documents through app, server, infrastructure and store release.
 - **I write code that changes safely.** I lay the tests down first and check, by reverting, that they actually catch failures.
@@ -91,4 +113,4 @@ The nine places where coordinates can leave the device go through a single polic
 
 ---
 
-The source is public on [GitHub](https://github.com/sanghyunbang/pawloop). Figures follow the repository README (measured 2026-10-22).
+The design and measurements are written up in the [Pawloop design notes](/blog/pawloop-notes) (in Korean). The source is public on [GitHub](https://github.com/sanghyunbang/pawloop); figures follow the repository README (measured 2026-10-22).

@@ -25,6 +25,28 @@ coverAlt: "OREUM map screen: mountain search and forecast cards by date and time
 coverCaption: "A frame from the team's demo video (2025-07) · local dev server"
 ogImage: /img/projects/oreum/og.jpg
 links: []
+star:
+  - id: skeleton
+    title: "A shared skeleton for four"
+    s: "A team of four had to build a web service within a month."
+    t: "The team needed a starting point to split features right away."
+    a: "I set up the initial structure and server configuration of both repositories, backend (Spring Boot) and frontend (React)."
+    r: "The team split features on the same skeleton."
+    more: "/blog/oreum-notes#맡은-범위"
+  - id: forecast
+    title: "A map that never waits on an external API"
+    s: "The map had to show a weather forecast for each mountain."
+    t: "The screen must not wait for the external forecast API."
+    a: "Forecasts for 153 mountains are collected ahead of time into Redis (12 h), and the map API reads only from Redis."
+    r: "The map shows forecasts without waiting on the external API (automatic refresh is off in the final code)."
+    more: "/blog/oreum-notes#산악-예보"
+  - id: segments
+    title: "Posts that record a route segment by segment"
+    s: "Hikers needed posts with a route and notes and photos for each spot."
+    t: "Routes and segments had to be stored together and drawn on the map."
+    a: "Post data lives in MySQL, segments and route coordinates (GeoJSON) in MongoDB, linked by postId."
+    r: "Each post draws its hiking route on the map."
+    more: "/blog/oreum-notes#큐레이션-글"
 ---
 
 import Clip from '../../../components/Clip.astro';
@@ -53,21 +75,10 @@ import Clip from '../../../components/Clip.astro';
   caption="Map and mountain forecast · 24 s · no sound (Korean UI)"
 />
 
-## What I achieved
-
-### A shared skeleton for the four of us
-I set up the initial structure and server configuration of both repositories, backend (Spring Boot) and frontend (React), so the team could split features on the same skeleton.
-
-### Map features on both server and screen
-I built the map end to end, on server and screen: mountain search, mountain forecasts, trails and author profiles on the map. Forecasts for 153 mountains are collected ahead of time into Redis and the screen reads only from Redis, so the map never waits on the external forecast API (automatic refresh is off in the final code).
-
-### Posts that record a route segment by segment
-I built curation posts that record a hiking route as alternating spots and paths. Post data lives in MySQL, segments and route coordinates (GeoJSON) in MongoDB, and each post draws its route on the map.
-
 ## What I can bring to your team
 - **I set up a team project's initial structure so collaboration starts fast.**
 - **I build a feature end to end, from screen to storage.**
 
 ---
 
-Both clips are silent cuts of the feature sections from the team's demo video (July 2025). The source is private because it is a team repository; the reference commits are backend `ec805ca` and frontend `c663906` (2025-07-02).
+The data layout and the two flows (forecasts, segment posts) are written up in the [OREUM design notes](/blog/oreum-notes) (in Korean). Both clips are silent cuts of the feature sections from the team's demo video (July 2025). The source is private because it is a team repository.

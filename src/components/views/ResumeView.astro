@@ -46,23 +46,32 @@ const H2 = 'font-mono text-xs uppercase tracking-wider text-muted';
 <BaseLayout title={t('resume.title')} description={positioning.meta.resume[lang]}>
   <div class="resume mx-auto max-w-3xl pt-28 pb-8 sm:pt-32">
     <div class="no-print mb-8 flex flex-wrap items-center justify-between gap-3">
-      <a href={localize('/about', lang)} class="font-mono text-sm text-muted transition-colors hover:text-ink">← About</a>
+      <a href={localize('/', lang)} class="font-mono text-sm text-muted transition-colors hover:text-ink">← Home</a>
       <div class="flex items-center gap-2">
         <a href={links.resumePdf[lang]} class="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5">{t('resume.pdf')}</a>
         <button type="button" id="print-btn" class="rounded-full border border-line-strong px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink">{t('resume.print')}</button>
       </div>
     </div>
 
+    {/* 2026-12-16: About 페이지를 여기로 합쳤다. 화면에는 사진과 소개 문단, 인쇄(PDF)에는 짧은 요약만 */}
     <header class="pb-6">
-      <h1 class="text-3xl font-extrabold tracking-tight text-ink">
-        {person.latinName} <span class="text-xl font-bold text-muted">{person.koreanName}</span>
-      </h1>
-      <p class="mt-1 font-mono text-sm text-accent-ink">{positioning.role[lang]}</p>
-      <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-ink-soft">
-        <a href={links.github.href} target="_blank" rel="noreferrer" class="hover:text-ink">{links.github.display}</a>
-        <a href={links.site.href} class="hover:text-ink">{links.site.display}</a>
+      <div class="flex items-center gap-5">
+        <img src={person.avatar.src} alt={person.avatar.alt} width="96" height="96" class="no-print h-20 w-20 shrink-0 rounded-2xl object-cover sm:h-24 sm:w-24" />
+        <div>
+          <h1 class="text-3xl font-extrabold tracking-tight text-ink">
+            {person.latinName} <span class="text-xl font-bold text-muted">{person.koreanName}</span>
+          </h1>
+          <p class="mt-1 font-mono text-sm text-accent-ink">{positioning.role[lang]}</p>
+          <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-ink-soft">
+            <a href={links.github.href} target="_blank" rel="noreferrer" class="hover:text-ink">{links.github.display}</a>
+            <a href={links.site.href} class="hover:text-ink">{links.site.display}</a>
+          </div>
+        </div>
       </div>
-      <p class="mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">{positioning.summary[lang]}</p>
+      <div class="no-print mt-6 max-w-2xl space-y-3 text-[15px] leading-relaxed text-ink-soft">
+        {positioning.intro[lang].map((p) => <p>{p}</p>)}
+      </div>
+      <p class="print-only mt-4 max-w-2xl text-sm leading-relaxed text-ink-soft">{positioning.summary[lang]}</p>
     </header>
 
     <div class="resume-sections mt-6 space-y-6">

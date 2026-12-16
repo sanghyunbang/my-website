@@ -42,16 +42,39 @@ links:
     href: https://github.com/sanghyunbang/Heat_Trip_Spring_Boot_BE
   - label: Frontend (Flutter) — store build 1.0.0(3), commit 5313bc7
     href: https://github.com/sanghyunbang/heat_trip_flutter/tree/5313bc7a59e1247fb6a5205d8e656f9e838d3cf2
+star:
+  - id: deadline
+    title: "Released on time after losing a teammate"
+    s: "Just before the deadline of a three-person competition team, a teammate had to leave."
+    t: "We had to submit on time with those who remained."
+    a: "I cut the scope to what mattered and took over the vacant server-app integration and deployment."
+    r: "Registered on ONE store four days before submission; won the Excellence Award at the 2025 Tourism Data Utilization Competition."
+  - id: llm
+    title: "No invented places"
+    s: "The app recommends trips from a mood, and an LLM can invent places that do not exist."
+    t: "Every recommendation had to be a real place."
+    a: "The LLM gets no place list and picks only from 95 categories; Spring finds and ranks the places in the database with a scoring formula. The LLM's response format is validated and re-requested if off."
+    r: "Every recommendation is a real tourist site."
+    more: "/blog/heat-trip-notes#추천-llm이-고르는-것과-spring이-하는-것"
+  - id: data
+    title: "50,000 public-data places made usable"
+    s: "Raw Tourism Organization data was hard to use for recommendation and explore."
+    t: "The screens needed ready-to-use place data."
+    a: "I collected and cleaned about 50,000 places and enriched them with links and coordinates from the Kakao API."
+    r: "Recommendation and explore run on about 50,000 real places."
+    more: "/blog/heat-trip-notes#장소-데이터-수집과-모델"
+  - id: ops
+    title: "Prepared for public operation alone (2026)"
+    s: "After the competition I reworked the public repository and server alone."
+    t: "Public operation needed security and search performance."
+    a: "Authentication on the recommendation API, per-path rate limits and secret scanning; for slow search, I found a full scan in the query plan (EXPLAIN ANALYZE) and switched to FULLTEXT (ngram)."
+    r: "Fewer unauthenticated paths, and search now uses a FULLTEXT index."
+    more: "/blog/heat-trip-notes#2026-개인-리팩토링"
 ---
 
 import Figure from '../../../components/Figure.astro';
 
-## What I achieved
-
-### Released on time after losing a teammate
-As team lead of three, I owned planning, the server and the recommendation. When a teammate had to leave just before the deadline, I cut the scope to what mattered, took over the vacant server-app integration and deployment, and registered the app on ONE store four days before submission.
-
-### No invented places in the recommendations
+## How recommendation works
 
 <Figure
   src="/img/projects/heat-trip/recommend-flow.en.svg"
@@ -60,14 +83,6 @@ As team lead of three, I owned planning, the server and the recommendation. When
   alt="One recommendation. Given the mood input from the app, the LLM on the recommendation server picks two groups from 95 categories; Spring uses them to find places among about 50,000 real Tourism Organization sites and ranks them with a score of 0.6 × trait match + 0.4 × popularity. No place list goes into the prompt, so the LLM cannot invent a place."
 />
 
-The LLM never sees a list of places; it only picks the categories that fit the mood, from a fixed list of 95. Spring finds the real places among about 50,000 Tourism Organization sites and ranks them with a scoring formula, so every recommendation is a place that actually exists. The recommendation server validates the LLM's response format and asks again when it does not fit.
-
-### 50,000 public-data places turned into usable data
-I collected and cleaned about 50,000 Tourism Organization places and enriched them with links and coordinates from the Kakao API, so recommendation and explore could use them directly.
-
-### Prepared for public operation on my own (2026)
-After the competition I reworked the server alone: authentication on the recommendation API, per-path rate limits and secret scanning. For slow search, I found a full scan in the query plan (EXPLAIN ANALYZE) and switched to FULLTEXT (ngram) search.
-
 ## What I can bring to your team
 - **I ship on time even when the team is shaken.** I quickly decide what to keep and what to cut, and I fill the gap.
 - **I add LLM features on solid ground.** I limit what the LLM can choose to a closed list and take the facts from the database.
@@ -75,4 +90,4 @@ After the competition I reworked the server alone: authentication on the recomme
 
 ---
 
-The backend and app code are public; the Python recommendation server is private. The server is no longer running, and only the ONE store listing record remains. This app later continued as [Pawloop](/en/projects/pawloop).
+The recommendation design, place data and the 2026 rework are written up in the [HeatTrip design notes](/blog/heat-trip-notes) (in Korean). The backend and app code are public; the Python recommendation server is private. The server is no longer running and only the ONE store listing record remains; this app later continued as [Pawloop](/en/projects/pawloop).

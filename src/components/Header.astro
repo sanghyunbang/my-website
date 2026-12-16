@@ -10,10 +10,10 @@ const t = useT(lang);
 const hasPosts = (await getPublishedPosts()).length > 0;
 
 const nav = [
-  { href: localize('/about', lang), label: t('nav.about'), match: '/about' },
+  // 2026-12-16: About은 이력서로 합쳤다(/about은 /resume으로 넘긴다). 블로그는 한국어만
   { href: localize('/projects', lang), label: t('nav.work'), match: '/projects' },
-  ...(hasPosts ? [{ href: '/blog', label: t('nav.blog'), match: '/blog' }] : []), // 블로그는 한국어만
   { href: localize('/resume', lang), label: t('nav.resume'), match: '/resume' },
+  ...(hasPosts ? [{ href: '/blog', label: t('nav.blog'), match: '/blog' }] : []),
 ];
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';

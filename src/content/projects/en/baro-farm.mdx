@@ -40,21 +40,35 @@ links:
     href: https://github.com/dogs-team/baro-farm-be
   - label: ADR — seller approval after commit (personal branch, commit 59f643a6)
     href: https://github.com/dogs-team/baro-farm-be/blob/59f643a6de76442c4e14fb97b8221dab99d7bfd0/docs/ADR_SELLER_APPROVAL_AFTER_COMMIT.md
+star:
+  - id: opa
+    title: "Authorization rules without a code deploy"
+    s: "In a five-person MSA, each service had different access rules per role."
+    t: "Changing a rule must not require redeploying the gateway."
+    a: "I split decision (OPA) from enforcement (gateway) and kept 84 per-service, per-role path rules as policy data."
+    r: "Rules change without redeploying the gateway."
+    more: "/blog/baro-farm-notes#요청-하나가-지나가는-길"
+  - id: propagation
+    title: "Status changes before tokens expire"
+    s: "A token already issued carries the old role until it expires."
+    t: "Suspensions, withdrawals and seller approvals had to reach authorization data before tokens expire."
+    a: "Status changes go out as Kafka events (key = user); a bundle service drops duplicates and rebuilds the policy data, which OPA pulls every 10–60 s."
+    r: "Built a path that brings status changes into authorization data without reissuing tokens."
+    more: "/blog/baro-farm-notes#상태가-바뀌면"
+  - id: outbox
+    title: "Withdrawal events that are never lost"
+    s: "A withdrawal must also be announced to other services."
+    t: "Once a withdrawal commits, its event must always exist."
+    a: "The event row is written in the same transaction that erases the user's data, and a scheduler sends it (an outbox; FAILED after 5 attempts)."
+    r: "A committed withdrawal always leaves its event."
+    more: "/blog/baro-farm-notes#이벤트를-내보내는-세-가지-방식"
+  - id: resilience
+    title: "The gateway holds when OPA stops"
+    s: "Every request calls OPA once for authorization."
+    t: "The whole gateway must not stall when OPA slows or stops."
+    a: "Authorization queries have a 2 s limit, a circuit breaker and a bulkhead, and fail closed with 503 when they cannot decide."
+    r: "An OPA failure does not spread to the whole gateway."
 ---
-
-## What I achieved
-
-### Authorization rules that change without a code deploy
-The gateway only enforces; OPA makes the decision. I kept 84 per-service, per-role path rules as policy data rather than code, so changing a rule never requires redeploying the gateway.
-
-### Status changes reach authorization before tokens expire
-A token that has already been issued carries the old role until it expires. So tokens carry only coarse roles, and status changes such as suspensions, withdrawals and seller approvals go out as Kafka events; a policy bundle service rebuilds OPA's policy data, which OPA pulls every 10–60 s. The Kafka key keeps per-user ordering, and the event id filters duplicates.
-
-### Withdrawal events that are never lost
-Account withdrawal writes its event in the same transaction that erases the user's data (an outbox), so once a withdrawal commits, the event for the other services is always there.
-
-### The gateway holds even when OPA stops
-Authorization queries have a 2-second limit, a circuit breaker and a bulkhead, so the whole gateway does not stall when OPA slows down or stops. When it cannot decide, it fails closed with 503 instead of letting the request through.
 
 ## On the team
 Teammates owned ordering and payments, inventory, settlement, AI recommendation and search, and the deployment infrastructure. While owning the auth boundary, I learned the Kubernetes infrastructure and load testing (k6) from teammates and fixed my own services' deployment settings myself.
@@ -65,4 +79,8 @@ Teammates owned ordering and payments, inventory, settlement, AI recommendation 
 - **I keep data consistent across services.** Events that must not be lost go through an outbox.
 
 ## Current state
-This page describes the design at the final presentation commit `78eaa987`. While the team reorganized main afterwards, the route's authorization filter was removed and the policy was left as allow-by-default, so this authorization does not run on main today. I have written down the order to turn it back on (deny by default → reconnect the filter → align the bundle path → policy tests). The team repository is public.
+This describes the design at the final presentation commit `78eaa987`. While the team reorganized main afterwards, the route's authorization filter was removed and the policy was left as allow-by-default, so this authorization does not run on main today. The order to turn it back on is in the design notes.
+
+---
+
+The request path and status propagation are written up in the [BARO FARM design notes](/blog/baro-farm-notes) (in Korean). The team repository is public.

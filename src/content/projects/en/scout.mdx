@@ -16,23 +16,36 @@ coverHeight: 675
 coverAlt: "How an LLM proposal reaches the valuation in SCOUT: the LLM advisor reads a new filing and proposes an assumption change with evidence; the evidence is checked against that stock's input data, then the proposal passes the parameter gate (approve, reject, auto-apply) before reaching the valuation engine and the app. Every LLM call goes through a gateway with per-use daily and monthly cost caps and a call log."
 ogImage: /img/projects/scout/og.jpg
 links: []
+star:
+  - id: gateway
+    title: "LLM spending under control"
+    s: "As LLM features grow, it gets hard to see where the money goes."
+    t: "Spending had to stay under caps as features grew."
+    a: "Every AI call goes through a single gateway, with per-use daily and monthly cost caps and a call log; a use case without a cap is never called."
+    r: "Spending stays under the caps, and what was spent where is traceable."
+  - id: evidence
+    title: "Unfounded proposals never reach the valuation"
+    s: "The LLM reads new filings and proposes changes to assumptions (growth rate and the like)."
+    t: "Made-up evidence must not get into the valuation."
+    a: "A proposal enters the parameter gate only after its evidence is confirmed to be in that stock's input data, and every gate outcome (approve, reject, auto-apply) is recorded."
+    r: "Proposals with made-up evidence are filtered out before they are applied."
+  - id: engine
+    title: "One place for the math"
+    s: "The API, app, operations console and web had to share the same calculation."
+    t: "The math must not diverge between screens."
+    a: "The valuation engine (DCF · Monte Carlo) is a pure Kotlin module with no Spring dependency, with the API and screens on top."
+    r: "Every screen uses the same engine's numbers."
+  - id: discipline
+    title: "One more pause before an impulse buy"
+    s: "Rushing to buy as the price rises is a common mistake."
+    t: "A final check was needed right before buying."
+    a: "Fair value is shown as a range; buying above it brings up a pause question and a checklist, and the decision is recorded."
+    r: "Every buy decision leaves a check and a record to look back on."
 ---
 
 import Gallery from '../../../components/Gallery.astro';
 
-## What I achieved
-
-### LLM spending stays under control as features grow
-Every AI call goes out through a single gateway, with daily and monthly cost caps per use case. A use case without a cap is never called, and every call is logged, so it is clear what was spent where.
-
-### Unfounded proposals never reach the valuation
-When a new filing comes out, the LLM reads it and proposes a change to an assumption (growth rate and the like) together with its evidence. A proposal enters the parameter gate only after its evidence is confirmed to be in that stock's input data, and every gate outcome (approve, reject, auto-apply) is recorded. Proposals with made-up evidence are filtered out before they are applied.
-
-### One place for the math
-The valuation engine (DCF · Monte Carlo) is a pure Kotlin module with no Spring dependency; the API, app, operations console and web sit on top of it.
-
-### One more pause before an impulse buy
-Fair value is shown as a range rather than a single number, and when you are about to buy above it, a pause question and a checklist make you check once more. Decisions are recorded so you can look back later.
+## App screens
 
 <Gallery
   caption="App run against a local seeded database (Flutter web build, Korean UI) · stock names, prices, fair values, gaps and scenario theses are masked"

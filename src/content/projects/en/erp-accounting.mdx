@@ -1,0 +1,58 @@
+---
+# 회사 프로젝트(레이시스, 2026-12-16 추가). 회사 코드는 비공개라 저장소 링크가 없다. 사실은 본인 말(2026-12-13 · 12-16)과 지원서 프로젝트 칸(career-vault essays/project-entries.md 1절).
+# 2026-12-16 회사 작업 폴더의 명세 저장소 · AGENTS.md · CLAUDE.local.md(본인이 건넴)로 확인: 기능 명세 50개, 요구·AC·테스트 맞대기 도구, 지휘 세션 + 개발 레인 셋 + 이슈 전담 봇 + 밤 점검, 결정 번호 D235까지. 회사·제품 이름과 내부 경로는 싣지 않는다.
+# 공개 사이트라 쓰지 않는 것: 출시 일정, 고객·내부 이름, 회사 화면 캡처, 회사 체계에 대한 평가, 출처가 확인되지 않은 교착 숫자.
+kind: case
+title: "ERP accounting module (Raysis)"
+summary: "I took on a small-business accounting (K-GAAP) module for our own ERP with no groundwork to build on, and I am carrying it alone from scoping through design, development and testing. I turn requirements into specs tied to tests and automate the repetitive work with AI agents while preparing for release."
+role: "Senior Researcher · designed and built solo (backend and frontend)"
+period: "2026.07 – present · preparing for release"
+tech: [Vue 3, TypeScript, Node.js, Sequelize, MariaDB, Playwright, Claude Code]
+highlight: "Scoped an accounting module from nothing through product research, and made “done” checkable with spec-driven development and E2E tests"
+order: 0
+cover: /img/projects/erp-accounting/flow.en.svg
+coverWidth: 1200
+coverHeight: 675
+coverAlt: "How the module was built: product research → requirements and user flows → specs (FR/NFR, MUST/MUST NOT) → tests (unit, DB integration, Playwright E2E) → how-to videos → release prep, on a workflow of parallel agents, a twice-daily issue bot and a design system."
+links: []
+star:
+  - id: scope
+    title: "Scoped from nothing"
+    s: "The company wanted to add an accounting module to its own ERP, with no code or documents to build on."
+    t: "First I had to decide what to build."
+    a: "I used WEHAGO, KcLep, Semusarang Pro and others myself, pulled out the features with AI agents into requirements and user flows, and narrowed the target to small-business K-GAAP accounting. Before any comparison or recommendation, a rule makes the agents open the original manuals and accounting standards first."
+    r: "The scope and the list of user flows are set, and I build by splitting issues per user flow."
+  - id: sdd
+    title: "Defining “done” with spec-driven development"
+    s: "There were unit and DB integration tests, but no way to decide what to test at the system level."
+    t: "Requirements had to become something testable."
+    a: "I rewrote the requirements as 50 feature specs, each with FR/NFR numbers, MUST / MUST NOT sentences and acceptance criteria, and built a tool that matches requirements, acceptance criteria and tests and automatically lists every criterion that has no test yet. User flows are checked with Playwright E2E."
+    r: "What is verified and what is left is visible criterion by criterion."
+  - id: video
+    title: "How-to videos that stay current"
+    s: "Questions about how to use it came often, and even I sometimes lost track of a flow."
+    t: "We needed guidance that stays right as screens change."
+    a: "Screens recorded while E2E tests run become how-to videos, rebuilt with agent skills and hooks when a screen changes."
+    r: "The how-to videos stay current as screens change."
+  - id: workflow
+    title: "A workflow that stays organized, even solo"
+    s: "I own the module alone, from design to testing."
+    t: "Work had to be split across several AI agents without losing track of decisions and progress."
+    a: "One conductor session that never implements, and three development lanes run by different AIs (Claude, Codex, Antigravity). Only a dedicated bot (Compass on Orca) edits GitHub issues and the board, sweeping commits and PRs twice a day, and an automated check runs every night. Decisions are numbered and recorded in one place."
+    r: "Even with several agents working at once, progress and some 230 decisions stay organized in one place."
+  - id: design
+    title: "One change, every screen"
+    s: "As screens multiply, colors and components can drift from screen to screen."
+    t: "Design had to be managed in one place."
+    a: "I introduced a design system."
+    r: "One change reaches every screen."
+---
+
+## What I can bring to your team
+- **I scope work that starts from nothing.** I decided what to build by using the existing products myself.
+- **I turn requirements into specs you can test.** What “done” means is visible from the start.
+- **I automate repetitive work.** Even solo, progress, issues and how-to guidance stay organized.
+
+---
+
+This is a company project, so code, screens and the release schedule are not shown.

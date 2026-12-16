@@ -65,6 +65,23 @@ const projects = defineCollection({
     links: z
       .array(z.object({ label: z.string(), href: z.string().url() }))
       .default([]),
+    /**
+     * 구현한 기능 요약(STAR). 상세 페이지 지표 아래 카드로 나오고, 홈의 근거 칩이 #star-<id> 로 가리킨다.
+     * more = 자세한 글(블로그 설계 노트) 주소. 자세한 논의는 본문이 아니라 그 글에 둔다.
+     */
+    star: z
+      .array(
+        z.object({
+          id: z.string(),
+          title: z.string(),
+          s: z.string(),
+          t: z.string(),
+          a: z.string(),
+          r: z.string(),
+          more: z.string().optional(),
+        })
+      )
+      .default([]),
   }),
 });
 

@@ -92,6 +92,11 @@ function rehypeTableLabels() {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://betterworldwithlucas.com',
+  // 2026-12-16: About 페이지를 이력서로 합쳤다. 옛 주소는 이력서로 넘긴다
+  redirects: {
+    '/about': '/resume',
+    '/en/about': '/en/resume',
+  },
   i18n: {
     defaultLocale: 'ko',
     locales: ['ko', 'en'],
