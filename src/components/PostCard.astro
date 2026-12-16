@@ -18,7 +18,7 @@ interface Props {
   index?: number;
 }
 const { title, slug, description, date, series, worked, cover } = Astro.props;
-const dateStr = worked ? `${Number(worked.slice(0, 4))}년 ${Number(worked.slice(5, 7))}월 작업` : date.toISOString().slice(0, 10).replace(/-/g, '. ');
+const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '. ');
 const group = groupOfSeries(series);
 const [main, sub] = splitTitle(title);
 ---

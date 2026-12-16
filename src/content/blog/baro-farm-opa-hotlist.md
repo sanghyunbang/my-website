@@ -1,7 +1,8 @@
 ---
 title: "인가 규칙과 권한 변경을 게이트웨이 밖으로 — OPA 정책 데이터와 hotlist 전파"
 description: "BARO FARM에서는 서비스마다 역할별 접근 규칙이 달랐고, 이미 발급된 토큰은 만료 전까지 옛 역할과 상태를 담고 있었습니다. 규칙은 OPA가 읽는 정책 데이터로 두고, 정지와 탈퇴 같은 상태 변경은 Kafka와 정책 번들로 OPA까지 보냈습니다. 나눈 방법과 맞바꾼 것, 확인하지 못한 것, 발표 시점의 실제 상태를 적었습니다."
-date: 2026-12-16
+date: 2026-02-24
+updated: 2026-12-16
 worked: "2026-01"
 tags: [BARO FARM, OPA, Spring Cloud Gateway, Kafka, 인가, MSA]
 series: "BARO FARM 설계 노트"

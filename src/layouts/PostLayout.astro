@@ -53,7 +53,6 @@ const hasToc = toc.length >= 3;
         {series && (
           <span class="text-accent-ink">{series}{seriesOrder ? ` ${seriesOrder}편` : ''}</span>
         )}
-        {workedLabel && <span>{workedLabel}</span>}
         <span>작성 <time datetime={dateStr}>{dot(date)}</time></span>
         {updated && <span>수정 <time datetime={updated.toISOString().slice(0, 10)}>{dot(updated)}</time></span>}
       </div>

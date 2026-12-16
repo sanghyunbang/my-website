@@ -7,10 +7,9 @@ import { groupOfSeries, SERIES_ORDER } from '../../lib/series';
 // draft는 제외. 공개 글이 0편이면 빈 상태를 보여 주고 noindex (사이트맵에서도 빠진다: astro.config.mjs)
 // 2026-12-16: 필터는 글마다 붙은 태그가 아니라 프로젝트(시리즈) 단위. 날짜가 같으면 프로젝트, 시리즈 순서대로
 const rank = (k: string) => SERIES_ORDER.indexOf(k);
-const when = (p: { data: { worked?: string; date: Date } }) => p.data.worked ?? p.data.date.toISOString().slice(0, 7);
 const posts = (await getPublishedPosts()).sort(
   (a, b) =>
-    when(b).localeCompare(when(a)) ||
+    b.data.date.getTime() - a.data.date.getTime() ||
     rank(groupOfSeries(a.data.series).key) - rank(groupOfSeries(b.data.series).key) ||
     (a.data.seriesOrder ?? 99) - (b.data.seriesOrder ?? 99)
 );

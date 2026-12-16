@@ -1,7 +1,8 @@
 ---
 title: "없는 장소가 추천되지 않게 — LLM은 분류만 고르고, 장소와 순위는 DB가 정한 구조"
 description: "HeatTrip의 감정 추천에 LLM을 붙이면서, 지어낸 장소가 화면에 나오지 않게 해야 했습니다. LLM에는 장소 목록을 주지 않고 정해 둔 95개 분류 안에서만 고르게 했고, 장소와 순위는 Spring이 DB에서 점수식으로 정했습니다. 응답을 검사하고 다시 묻는 길과, 코드를 다시 읽으며 찾은 빈틈까지 적었습니다."
-date: 2026-12-16
+date: 2025-10-25
+updated: 2026-12-16
 worked: "2025-10"
 tags: [HeatTrip, LLM, 추천, Spring Boot, WebClient]
 series: "HeatTrip 설계 노트"

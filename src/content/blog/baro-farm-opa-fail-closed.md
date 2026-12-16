@@ -1,7 +1,8 @@
 ---
 title: "OPA가 답하지 못하면 503으로 닫기 — 2초 제한, 서킷브레이커, 벌크헤드"
 description: "인가를 OPA로 빼면서 게이트웨이를 지나는 요청마다 OPA를 한 번씩 부르게 됐습니다. OPA가 느려지거나 멈춰도 요청이 붙잡혀 있지 않도록 2초 제한과 서킷브레이커, 벌크헤드를 걸고, 판단할 수 없으면 503으로 닫았습니다. 어떤 순서로 감쌌는지, 그리고 확인하지 못한 것을 적었습니다."
-date: 2026-12-16
+date: 2026-02-27
+updated: 2026-12-16
 worked: "2026-01"
 tags: [BARO FARM, Spring Cloud Gateway, Resilience4j, OPA, 장애 격리]
 series: "BARO FARM 설계 노트"

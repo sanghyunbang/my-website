@@ -1,7 +1,8 @@
 ---
 title: "테스트 0개에도 초록이라던 날 — 초록불을 믿기 전에 빨간불부터 본 이야기"
 description: "로컬 검사 스크립트가 테스트를 하나도 돌리지 않고 초록이라고 말한 날이 있었습니다. 돌아보니 초록인데 아무것도 지키지 않던 테스트가 그 전에도 여럿 있었습니다. 테스트가 무엇에 빨개지는지 확인하고, 그 확인이 실제로 됐는지까지 보게 된 과정을 적었습니다."
-date: 2026-12-16
+date: 2026-09-20
+updated: 2026-12-16
 worked: "2026-09"
 tags: [Pawloop, 테스트, Testcontainers, Flutter, Gradle, Spring Boot]
 series: "Pawloop 설계 노트"
