@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 830" width="760" height="830" role="img" aria-labelledby="t d">
+<title id="t">기능 하나가 지나는 길</title>
+<desc id="d">명세 쓰기, 남은 질문 정하기, 서버와 화면과 시험 만들기, 교차 리뷰, PR 병합, 안내서 확인, 이슈와 보드 반영 순서입니다. 교차 리뷰에서 결함이 나오면 만들기 단계로 돌아갑니다. 남은 질문과 병합은 사람이 정합니다.</desc>
+<style>
+    .bg{fill:#f7f4ed}
+    .card{fill:#ffffff;stroke:#cdc4b2;stroke-width:1.5}
+    .core{fill:#ffffff;stroke:#1f1d1a;stroke-width:2}
+    .gate{fill:#fbf1dc;stroke:#9a6b12;stroke-width:2.5}
+    .dash{fill:none;stroke:#b7ab94;stroke-width:1.5;stroke-dasharray:6 5}
+    .h{font:700 17px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#1f1d1a}
+    .hs{font:700 15px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#1f1d1a}
+    .s{font:500 12.5px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#7a7263}
+    .g{font:600 13px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#5f584b}
+    .title{font:800 21px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#1f1d1a}
+    .acc{fill:#9a6b12}
+    .ln{stroke:#6b6457;stroke-width:1.8;fill:none}
+    .ah{fill:#6b6457}
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<rect class="bg" width="760" height="830" rx="18"/>
+<text class="title" x="32" y="44">기능 하나가 지나는 길</text>
+<text class="s" x="32" y="66">금색은 제가 정하는 단계, 흰색은 봇이 하는 단계입니다.</text>
+<rect class="card" x="140" y="92" width="480" height="70" rx="12"/><text class="hs" x="380.0" y="124.0" text-anchor="middle">명세 쓰기</text><text class="s" x="380.0" y="143.0" text-anchor="middle">개발 봇, 스킬 spec-author</text>
+<path class="ln" d="M380 162 V188" marker-end="url(#a)"/>
+<rect class="gate" x="140" y="192" width="480" height="70" rx="12"/><text class="hs" x="380.0" y="224.0" text-anchor="middle">남은 질문 정하기</text><text class="s" x="380.0" y="243.0" text-anchor="middle">제가 고름, 스킬 decision-cards</text>
+<path class="ln" d="M380 262 V288" marker-end="url(#a)"/>
+<rect class="card" x="140" y="292" width="480" height="70" rx="12"/><text class="hs" x="380.0" y="324.0" text-anchor="middle">서버, 화면, 시험 만들기</text><text class="s" x="380.0" y="343.0" text-anchor="middle">같은 개발 봇이 끝까지</text>
+<path class="ln" d="M380 362 V388" marker-end="url(#a)"/>
+<rect class="card" x="140" y="392" width="480" height="70" rx="12"/><text class="hs" x="380.0" y="424.0" text-anchor="middle">교차 리뷰</text><text class="s" x="380.0" y="443.0" text-anchor="middle">다른 회사 모델의 리뷰 봇, 스킬 pr-review</text>
+<path class="ln" d="M380 462 V488" marker-end="url(#a)"/>
+<rect class="gate" x="140" y="492" width="480" height="70" rx="12"/><text class="hs" x="380.0" y="524.0" text-anchor="middle">PR 병합</text><text class="s" x="380.0" y="543.0" text-anchor="middle">제가 허락하고 지휘 세션이 병합</text>
+<path class="ln" d="M380 562 V588" marker-end="url(#a)"/>
+<rect class="card" x="140" y="592" width="480" height="70" rx="12"/><text class="hs" x="380.0" y="624.0" text-anchor="middle">안내서 확인</text><text class="s" x="380.0" y="643.0" text-anchor="middle">Guide Keeper, 스킬 guide-drift</text>
+<path class="ln" d="M380 662 V688" marker-end="url(#a)"/>
+<rect class="card" x="140" y="692" width="480" height="70" rx="12"/><text class="hs" x="380.0" y="724.0" text-anchor="middle">이슈와 보드 반영</text><text class="s" x="380.0" y="743.0" text-anchor="middle">Compass, 넘김 글 tracking-handoff</text>
+<path class="ln" d="M620 427 H684 V327 H626" marker-end="url(#a)"/>
+<text class="s acc" x="694" y="381">결함</text><text class="s acc" x="694" y="399">수정</text>
+<text class="s" x="32" y="808">기능 하나는 한 개발 봇이 명세부터 시험까지 맡습니다. 다른 봇에게 넘기지 않습니다.</text>
+</svg>

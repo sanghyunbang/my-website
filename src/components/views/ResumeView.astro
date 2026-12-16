@@ -48,6 +48,7 @@ const H2 = 'font-mono text-xs uppercase tracking-wider text-muted';
     <div class="no-print mb-8 flex flex-wrap items-center justify-between gap-3">
       <a href={localize('/', lang)} class="font-mono text-sm text-muted transition-colors hover:text-ink">← Home</a>
       <div class="flex items-center gap-2">
+        <a href={localize('/resume/career', lang)} class="rounded-full border border-line-strong px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink">{t('resume.career')} →</a>
         <a href={links.resumePdf[lang]} class="rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:-translate-y-0.5">{t('resume.pdf')}</a>
         <button type="button" id="print-btn" class="rounded-full border border-line-strong px-5 py-2.5 text-sm font-semibold text-ink transition-colors hover:border-ink">{t('resume.print')}</button>
       </div>

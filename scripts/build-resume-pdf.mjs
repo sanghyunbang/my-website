@@ -26,6 +26,8 @@ const astroBin = join(root, 'node_modules', 'astro', 'astro.js');
 const TARGETS = [
   { path: '/resume/', out: join(root, 'public', 'resume-ko.pdf') },
   { path: '/en/resume/', out: join(root, 'public', 'resume-en.pdf') },
+  { path: '/resume/career/', out: join(root, 'public', 'career-ko.pdf') },
+  { path: '/en/resume/career/', out: join(root, 'public', 'career-en.pdf') },
 ];
 
 const BROWSERS = [

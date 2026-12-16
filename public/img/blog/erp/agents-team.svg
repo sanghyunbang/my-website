@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 650" width="860" height="650" role="img" aria-labelledby="t d">
+<title id="t">회계 모듈의 AI 개발 체계</title>
+<desc id="d">사람 한 명 아래에 코드를 쓰지 않는 지휘 세션이 있고, 그 아래에 개발 봇 셋, 리뷰 봇 둘, 지원 봇 셋이 있습니다. 리뷰 봇은 PR을 만든 봇과 다른 회사의 모델입니다.</desc>
+<style>
+    .bg{fill:#f7f4ed}
+    .card{fill:#ffffff;stroke:#cdc4b2;stroke-width:1.5}
+    .core{fill:#ffffff;stroke:#1f1d1a;stroke-width:2}
+    .gate{fill:#fbf1dc;stroke:#9a6b12;stroke-width:2.5}
+    .dash{fill:none;stroke:#b7ab94;stroke-width:1.5;stroke-dasharray:6 5}
+    .h{font:700 17px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#1f1d1a}
+    .hs{font:700 15px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#1f1d1a}
+    .s{font:500 12.5px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#7a7263}
+    .g{font:600 13px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#5f584b}
+    .title{font:800 21px "Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;fill:#1f1d1a}
+    .acc{fill:#9a6b12}
+    .ln{stroke:#6b6457;stroke-width:1.8;fill:none}
+    .ah{fill:#6b6457}
+  </style>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+<rect class="bg" width="860" height="650" rx="18"/>
+<text class="title" x="32" y="44">회계 모듈의 AI 개발 체계</text>
+<text class="s" x="32" y="66">사람은 저 하나이고, 일은 봇에게 나눠 맡깁니다. 금색은 사람이 정하는 자리입니다.</text>
+<rect class="gate" x="300" y="88" width="260" height="64" rx="12"/><text class="hs" x="430.0" y="117.0" text-anchor="middle">사람 (저)</text><text class="s" x="430.0" y="136.0" text-anchor="middle">병합 허락, 회계 정책, 개발 DB 쓰기</text>
+<path class="ln" d="M430 152 V190" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect class="core" x="240" y="194" width="380" height="66" rx="12"/><text class="hs" x="430.0" y="224.0" text-anchor="middle">지휘 세션 (Claude)</text><text class="s" x="430.0" y="243.0" text-anchor="middle">일 나누기, 리뷰 판단, 병합. 제품 코드는 쓰지 않음</text>
+<path class="ln" d="M330 260 V286 H154 V318" marker-start="url(#a)" marker-end="url(#a)"/>
+<path class="ln" d="M430 260 V318" marker-start="url(#a)" marker-end="url(#a)"/>
+<path class="ln" d="M530 260 V286 H706 V318" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect class="dash" x="24" y="322" width="260" height="282" rx="16"/>
+<text class="g" x="154" y="348" text-anchor="middle">개발: 기능 하나를 명세부터 시험까지</text>
+<rect class="card" x="40" y="364" width="228" height="62" rx="12"/><text class="hs" x="154.0" y="392.0" text-anchor="middle">Claude Dev</text><text class="s" x="154.0" y="411.0" text-anchor="middle">레인 A</text>
+<rect class="card" x="40" y="440" width="228" height="62" rx="12"/><text class="hs" x="154.0" y="468.0" text-anchor="middle">Codex Dev</text><text class="s" x="154.0" y="487.0" text-anchor="middle">레인 B</text>
+<rect class="card" x="40" y="516" width="228" height="62" rx="12"/><text class="hs" x="154.0" y="544.0" text-anchor="middle">Antigravity Dev</text><text class="s" x="154.0" y="563.0" text-anchor="middle">레인 C</text>
+<rect class="dash" x="300" y="322" width="260" height="282" rx="16"/>
+<text class="g" x="430" y="348" text-anchor="middle">리뷰: 만든 봇과 다른 회사 모델</text>
+<rect class="card" x="316" y="364" width="228" height="62" rx="12"/><text class="hs" x="430.0" y="392.0" text-anchor="middle">Codex Reviewer</text><text class="s" x="430.0" y="411.0" text-anchor="middle">Claude Dev와 Antigravity Dev의 PR</text>
+<rect class="card" x="316" y="440" width="228" height="62" rx="12"/><text class="hs" x="430.0" y="468.0" text-anchor="middle">Antigravity Reviewer</text><text class="s" x="430.0" y="487.0" text-anchor="middle">Codex Dev의 PR</text>
+<rect class="dash" x="576" y="322" width="260" height="282" rx="16"/>
+<text class="g" x="706" y="348" text-anchor="middle">지원</text>
+<rect class="card" x="592" y="364" width="228" height="62" rx="12"/><text class="hs" x="706.0" y="392.0" text-anchor="middle">Tmp Orchestrator</text><text class="s" x="706.0" y="411.0" text-anchor="middle">기능 지도, 선택 카드 초안</text>
+<rect class="card" x="592" y="440" width="228" height="62" rx="12"/><text class="hs" x="706.0" y="468.0" text-anchor="middle">Guide Keeper</text><text class="s" x="706.0" y="487.0" text-anchor="middle">사용 안내서 영상과 페이지</text>
+<rect class="card" x="592" y="516" width="228" height="62" rx="12"/><text class="hs" x="706.0" y="544.0" text-anchor="middle">Compass</text><text class="s" x="706.0" y="563.0" text-anchor="middle">GitHub 이슈와 업무 보드</text>
+<text class="s" x="316" y="540">리뷰 봇은 의견만 쓰고</text><text class="s" x="316" y="560">코드는 고치지 않습니다.</text>
+<text class="s" x="32" y="632">개발 봇은 병합하지 않고 이슈도 직접 고치지 않습니다. 이슈 고칠 거리는 넘김 글로 ORCA를 거쳐 Compass에 보냅니다.</text>
+</svg>

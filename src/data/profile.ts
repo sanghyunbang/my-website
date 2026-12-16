@@ -267,6 +267,7 @@ export const links = {
   site: { href: site.url, display: site.host },
   /** scripts/build-resume-pdf.mjs가 /resume, /en/resume을 인쇄해 만든다 */
   resumePdf: { ko: '/resume-ko.pdf', en: '/resume-en.pdf' } satisfies L10n,
+  careerPdf: { ko: '/career-ko.pdf', en: '/career-en.pdf' } satisfies L10n,
   apps,
 };
 
