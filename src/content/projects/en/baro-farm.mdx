@@ -1,5 +1,6 @@
 ---
 # Case page. Spec: _site-refresh/refresh4/specs/baro-farm.md (§2 frontmatter, §3 body, §4 figures); common skeleton and figure style: specs/00-portfolio-concept.md; decisions: specs/00-debate-log.md §3
+# 2026-12-16 rewrite of body and figures (at the owner's request): short, centered on what was achieved and what it brings to a team. One key figure only. Old figure files remain in public but are unused.
 # Evidence: _site-refresh/refresh4/facts/baro-farm.md (BF). No claim that is not in the spec or the fact sheet. Same structure and facts as ko/baro-farm.mdx.
 # Code basis: design and architecture = final presentation commit 78eaa987 (2026-01-27); the 403 branch = 1224e1a2–d4b67d1b (01-22 to 01-26), when the policy denied by default; current state = main 1ef2f99b; March work = personal branch 69fd2ca1 (not merged).
 # The team repo is public (dogs-team/baro-farm-be). No teammate names or account names. No commit counts or line ratios (evidence only).
@@ -20,11 +21,10 @@ period: 2025.11.29–2026.01.27 team project (semi & final) · 2026.02 module cl
 tech: [Spring Cloud Gateway, Spring Security · JWT, OPA (Rego), Kafka, Redis, Resilience4j, Java 21 · Spring Boot 3.5, OAuth2 (Kakao · Naver), OpenFeign, JPA, MySQL]
 highlight: "To stop users whose rights changed before their tokens expire, kept only coarse roles in tokens and designed and built a path that carries suspensions, withdrawals and seller approvals into OPA's authorization data via Kafka → policy bundle service → OPA polling"
 order: 3
-cover: /img/projects/baro-farm/architecture.en.svg
+cover: /img/projects/baro-farm/flow.en.svg
 coverWidth: 1200
 coverHeight: 675
-coverAlt: "BARO FARM system diagram — gold marks my part: the gateway's auth filters, the OPA server and policy bundle service, auth-service and the seller part of seller-service; grey marks teammates' services and platform"
-coverCaption: As of the final presentation (commit 78eaa987) · gold = my part
+coverAlt: "The auth boundary I owned in BARO FARM. When a user's status changes, the member/auth service sends an event through Kafka and the policy bundle service rebuilds the policy data, which OPA pulls every 10–60 s. When a request comes in, the API gateway authenticates it and asks OPA, with a 2 s limit, a circuit breaker and a bulkhead, failing closed with 503 when it cannot decide."
 ogImage: /img/projects/baro-farm/og.jpg
 metrics:
   - value: "84"
@@ -41,128 +41,28 @@ links:
   - label: ADR — seller approval after commit (personal branch, commit 59f643a6)
     href: https://github.com/dogs-team/baro-farm-be/blob/59f643a6de76442c4e14fb97b8221dab99d7bfd0/docs/ADR_SELLER_APPROVAL_AFTER_COMMIT.md
 ---
-import Figure from '../../../components/Figure.astro';
 
-Teammates built ordering and payment, stock, settlement, AI recommendations and search, and the deployment infrastructure. Along with the authentication and authorization filters, I also set up the gateway's traffic settings (rate limiting, retries, circuit breaker).
+## What I achieved
 
-## Scope
+### Authorization rules that change without a code deploy
+The gateway only enforces; OPA makes the decision. I kept 84 per-service, per-role path rules as policy data rather than code, so changing a rule never requires redeploying the gateway.
 
-| Area | Mine | Teammates | Key commits |
-|---|---|---|---|
-| Member/auth service `baro-auth` | Sign-up with email verification codes, JWT login (HttpOnly cookies), refresh rotation and logout, password change and reset, Kakao/Naver OAuth and account linking, my profile, account withdrawal (outbox), admin changes to user and seller status, hotlist event publishing | — | `95946295` `5739f946` |
-| API Gateway | Authentication filter, OPA authorization filter (circuit breaker, bulkhead, 2 s), default filters (Redis RequestRateLimiter, Retry, CircuitBreaker) with Resilience4j settings, fallback | Some route settings | `fb81d45f` `8cc62c58` |
-| OPA policy | Rego, path rules by service and role (22 files, 84 path entries), static hotlist, opa-config | K8s DaemonSet deployment manifest | `ff7f5015` `f60ada73` |
-| Policy bundle service `opa-bundle` | Consuming Kafka hotlist events, in-memory hotlist, building and serving `bundle.tar.gz`, internal access filter | — | `c7adf324` |
-| Seller domain `baro-seller` | Seller application and business-number check, seller-status sync from hotlist events, Feign client and token-forwarding interceptor for calling auth (no caller at presentation time) | Farm | `5f76b5cd` `1224e1a2` |
-| Platform | — | Eureka and Config servers, K8s manifests, CI/CD, monitoring | — |
-| Other services | — | Order-payment saga, stock, settlement batch, AI recommendations and search | — |
+### Status changes reach authorization before tokens expire
+A token that has already been issued carries the old role until it expires. So tokens carry only coarse roles, and status changes such as suspensions, withdrawals and seller approvals go out as Kafka events; a policy bundle service rebuilds OPA's policy data, which OPA pulls every 10–60 s. The Kafka key keeps per-user ordering, and the event id filters duplicates.
 
-## System architecture
+### Withdrawal events that are never lost
+Account withdrawal writes its event in the same transaction that erases the user's data (an outbox), so once a withdrawal commits, the event for the other services is always there.
 
-The architecture diagram is the [cover image above](#cover) (gold = my part, grey = teammates, dashed = polling or async).
+### The gateway holds even when OPA stops
+Authorization queries have a 2-second limit, a circuit breaker and a bulkhead, so the whole gateway does not stall when OPA slows down or stops. When it cannot decide, it fails closed with 503 instead of letting the request through.
 
-- OPA (the PDP) makes the authorization decision; the gateway only enforces it (the PEP).
-- A status change reaches authorization data through auth-service → Kafka (`opa-hotlist-events`) → opa-bundle → OPA bundle polling. seller-service consumes the same topic to keep seller status in line.
-- Spring Security exists only in auth-service. The other services identify the user from the `X-User-*` headers written by the gateway, as is. That makes the gateway filters the trust boundary.
+## On the team
+Teammates owned ordering and payments, inventory, settlement, AI recommendation and search, and the deployment infrastructure. While owning the auth boundary, I learned the Kubernetes infrastructure and load testing (k6) from teammates and fixed my own services' deployment settings myself.
 
-## How one request is authorized
+## What I can bring to your team
+- **I can own the auth boundary of an MSA.** I have designed tokens, the gateway, the policy engine and event propagation as one flow.
+- **I isolate failures so they do not spread.** I decide up front where to cut and how to close when a dependency slows down.
+- **I keep data consistent across services.** Events that must not be lost go through an outbox.
 
-<Figure
-  src="/img/projects/baro-farm/request-path.en.svg"
-  width={1000}
-  height={668}
-  alt="The authorization path of one request. A request from the browser with its cookie passes the gateway's route filters, the Authentication filter and then the OpaAuthorization filter; the gateway also has default filters (RateLimiter, Retry, CircuitBreaker), and the combined execution order was not verified. The authorization filter sends request, subject and route.service to OPA and, on true, routes to the downstream service. A token that fails validation returns 401, false or no result returns 403, and an OPA error, a delay over 2 s, an open circuit or a full bulkhead returns 503. Without a token, the request passes with the incoming X-User-* headers kept."
-  caption="Gateway at 78eaa987 · the 403 path applies to 01-22–01-26, when the policy denied by default"
-/>
-
-On login, auth-service issues an access JWT and a refresh JWT only as HttpOnly, Secure, SameSite=Strict cookies. The access JWT is signed with HS256 and carries sub (email), uid, role, user_status, seller_status and flags. Access tokens are valid for 7 days, refresh tokens for 14.
-
-**Decision and enforcement are separate.** The point is to change path and role rules through policy and data, without redeploying the gateway. The cost is one OPA call per request, with a 2 s limit.
-
-**Rules are data buckets per service and role.** The gateway puts `route.service` into the query, and OPA evaluates only that service's buckets. A method index (`index.method`) narrows the candidate rules further. A dynamic `data[service]` lookup pointed back at the policy package itself and caused a recursion error; an explicit data root fixed it. The cost: every new service needs a rego change, and the service name is tied to the route id convention. One rule looks like this (excerpt from `baro-cloud/opa/policy/data/buyer/seller.json` at `78eaa987`, indentation tidied only):
-
-```json
-"buyer:products-create": {
-  "name": "buyer:products-create",
-  "path": "^(/buyer-service)?/api/v1/products$",
-  "methods": ["POST"],
-  "roles": ["SELLER", "ADMIN"],
-  "deny_flags": ["PRODUCT_PUBLISH_BLOCKED"]
-}
-```
-
-**When OPA fails, the gateway closes.** An OPA error, a delay over 2 s, an open circuit breaker or a full bulkhead all return 503. This gives up availability; the fail-open alternative is recorded in the design document.
-
-## When a status changes
-
-<Figure
-  src="/img/projects/baro-farm/state-propagation.en.svg"
-  width={1000}
-  height={808}
-  alt="Sequence of one seller approval propagating. An admin requests a seller status change; inside a transaction, auth-service sets users.user_type to SELLER and, before the commit, sends an event to the opa-hotlist-events topic keyed by subjectId, without awaiting the result. opa-bundle consumes the event, drops duplicates by eventId and rewrites bundle.tar.gz; OPA pulls the bundle by polling every 10–60 s and activates it. seller-service consumes the same event and updates seller_status. At the presentation commit the policy allowed by default, and the seller-approval rule had been removed on 01-26."
-  caption="One seller approval propagating — as of 78eaa987"
-/>
-
-**The token carries coarse permissions; status that must apply now goes through the hotlist.** An issued JWT keeps stating the old role until it expires (access: 7 days). So user suspensions, blocks and withdrawals, and seller approvals, rejections and suspensions, go to OPA as hotlist data. The token's `seller_status` is always UNKNOWN, so seller status is known only through the hotlist. The cost is a delay of up to one OPA bundle polling interval (10–60 s, a setting).
-
-**OPA pulls the bundle, and every event rebuilds the whole bundle.** On startup, opa-bundle restores the hotlist from data.json. OPA keeps using the last good bundle. The cost: the store is in memory, so there can be only one instance, and the bundle file is overwritten without a temporary file.
-
-**The Kafka key is subjectId.** This keeps per-user ordering. The bundle service drops duplicates by eventId (the last 10,000).
-
-The seller hotlist was used in gateway authorization only while the approval rule was in the policy, from 01-22 to 01-26. The policy at the presentation commit does not read the seller hotlist. Even in that period, the product service re-checked the seller from the role header carried by the token.
-
-### Three ways the service publishes events
-
-| Path | How | What it guarantees | Gaps |
-|---|---|---|---|
-| User and seller status → `opa-hotlist-events` (at presentation) | `KafkaTemplate.send` inside the transaction, result not awaited. Key = subjectId | Per-user ordering. The consumer drops duplicates by eventId | An event can go out even if the transaction rolls back. If the broker is down, it is only logged and lost |
-| Account withdrawal → `user-events` (at presentation, 01-20) | Outbox: an event row in the same transaction → 1 s scheduler → `send().get(5s)` → PUBLISHED; FAILED after 5 failures | If the withdrawal commits, the event row exists | No consumer yet. No locking or backoff for multiple instances. The hotlist propagation of the same withdrawal is a direct send before commit, not through the outbox |
-| Seller approval (2026-03 personal branch, not merged) | `afterCommit` synchronization → `@Async("opaEventExecutor")` → Kafka | The approval commit and the response are not blocked by the broker. A rolled-back approval is not sent | If the send fails, the change does not apply until the next token refresh (worst case 7 days). Admin path only (`grantSeller` still sends synchronously inside the transaction). No tests |
-
-Authorization data that must apply quickly and a withdrawal event that must not be lost were handled differently, but the hotlist path at presentation time prevented neither lost events nor events for rolled-back changes (ghost events). The March branch's send-after-commit prevents only the ghost events.
-
-## Member and auth data
-
-<Figure
-  src="/img/projects/baro-farm/erd.en.svg"
-  width={1000}
-  height={676}
-  alt="Tables of the member/auth service. Around users, auth_credential (1:1, email sign-ups only), oauth_account (1:N), refresh_token (1:1, one per user) are linked logically by user_id, and outbox_event by aggregate_id (the user id as a string); email_verification is keyed by email and not linked to a user. On the right are seller from seller-service, a separate service at presentation time (1:1 with users, synced by hotlist events), farm, built by teammates, and the OPA bundle data, which is not tables (hotlist users and sellers, rules by service and role)."
-  caption="Tables of the member/auth service and the OPA bundle data — 78eaa987"
-/>
-
-- The member/auth tables are linked logically by `user_id` (BINARY(16) UUID), without JPA associations.
-- There is one refresh token per user, rotated on refresh and deleted on password change or reset, suspension and withdrawal. Withdrawal, in one transaction, anonymizes the user, deletes credentials, social accounts and the refresh token, and then writes an outbox row.
-
-## After the final presentation
-
-In 2026-02 I cleaned up the modules on the team repo's main (PRs #92, #94, #102). Auth and seller were merged into `baro-user`, `baro-cloud/*` became top-level modules, and notifications were split into `baro-notification`. I removed the Eureka client from the gateway. **In this process the OPA authorization filter was dropped from the routes (my commit `3f98d694`).** The prod-profile routes on main today use K8s service DNS addresses.
-
-In 2026-03, on a personal branch that was not merged, I split the seller admin API into its own domain. Post-approval OPA propagation moved to a separate executor that runs after commit, and the decision is recorded in an [ADR (commit `59f643a6`)](https://github.com/dogs-team/baro-farm-be/blob/59f643a6de76442c4e14fb97b8221dab99d7bfd0/docs/ADR_SELLER_APPROVAL_AFTER_COMMIT.md). The change covers only the admin path and has no tests. The branch's tests do not compile.
-
-## Current state and limitations
-
-<div class="my-6 rounded-xl border border-line bg-surface p-4 sm:p-5">
-<div class="text-sm font-bold text-ink">State of the policy and of main (in order)</div>
-
-- 2026-01-22 14:29, `1224e1a2`: added the seller-approval rule. The policy denied by default at this point.
-- From 01-25 19:15 (`218193b4`) to 01-26 00:51 (`36edd3fe`), about 5.5 hours, the policy did not pass `opa check`.
-- 01-26 00:51, `36edd3fe` (mine): removed the seller-approval rule. 00:54, `d4b67d1b` (mine): switched the policy to allow by default. The presentation commit `78eaa987` (01-27) also allows by default.
-- 2026-02-12, `801d3b9e` (mine): the OPA bundle path setting and the controller path no longer match (`/baro-opa/bundle` vs `/opa/bundle`). 02-22, `3f98d694` (mine): removed the OPA authorization filter from the routes.
-- Main today (`1ef2f99b`) has no deployment manifests for OPA or the bundle service, and `baro-user` does not build from a clean clone.
-- The rego tests have never passed, from their introduction (`ff7f5015`) through main. The policy's recursion error (the 'Rules' paragraph above) was fixed in `f60ada73`, but the tests end in `rego_recursion_error` when run.
-- Order to turn it back on: deny by default → reattach the route filters → match the bundle path → rego tests that actually run.
-
-</div>
-
-Limitations of the design at presentation time:
-
-| Limitation | Impact | If I fixed it |
-|---|---|---|
-| For requests without a token, the `X-User-*` headers sent by the client go downstream unchanged | Downstream services trust these headers, so headers alone can impersonate another user | Always strip incoming `X-User-*`, and pass a request without a token only as an anonymous subject |
-| The password plus a 64-character salt is fed into BCrypt | This exceeds BCrypt's 72-byte input limit, so sign-up and password change fail for passwords of 9 or more characters | Drop the separate salt and use only BCrypt's built-in salt |
-| The `grant-seller` endpoint is open without authentication (commit message: "temporarily, for the semi project") | A path to seller permissions is open | Grant only through the admin approval path |
-| Access tokens are valid for 7 days (a value changed from 15 minutes "for testing" that stayed) | Old roles stay valid for a long time, and a lost status propagation does not apply until the next token refresh | Short-lived access tokens with refresh rotation; status propagation through an outbox |
-| The bundle endpoint allows the whole private address range, and the internal token check is off by default | Anyone inside the cluster can fetch the bundle | Turn the token check on by default and narrow the allowed range |
-
-The team repository is public. The design is described at presentation commit `78eaa987`; the current state refers to main `1ef2f99b`. Key commits not listed in the scope table: member/auth `5632084d` `4fcc80c3` `7baffb26` `727501fb`, gateway `b40ca9e9`, seller `8e3decda` `a8aad588`.
+## Current state
+This page describes the design at the final presentation commit `78eaa987`. While the team reorganized main afterwards, the route's authorization filter was removed and the policy was left as allow-by-default, so this authorization does not run on main today. I have written down the order to turn it back on (deny by default → reconnect the filter → align the bundle path → policy tests). The team repository is public.

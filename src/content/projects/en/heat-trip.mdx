@@ -1,5 +1,6 @@
 ---
 # Detail page (case). Spec: _site-refresh/refresh4/specs/heat-trip.md §2·§3, skeleton: specs/00-portfolio-concept.md §2·§3, decisions: specs/00-debate-log.md §4
+# 2026-12-16 rewrite of body and figures (at the owner's request): short, centered on what was achieved and what it brings to a team. One key figure only. Old figure files remain in public but are unused.
 # Evidence: _site-refresh/refresh4/facts/heat-trip.md (HF). Code basis: backend 47d161f (end of 2025 team) · 034c3dc (2026), app store build 5313bc7 (1.0.0(3)).
 # Backend and app repos are public. The Python recommendation server is private — no link. Frontend link pinned to 5313bc7 (main does not compile; switch to main after PR #9 is merged).
 # Teammates are only "Teammate A" (schedules, diary) and "Teammate B" (bookmarks, profile). No commit or line ratios (debate C3).
@@ -42,106 +43,36 @@ links:
   - label: Frontend (Flutter) — store build 1.0.0(3), commit 5313bc7
     href: https://github.com/sanghyunbang/heat_trip_flutter/tree/5313bc7a59e1247fb6a5205d8e656f9e838d3cf2
 ---
+
 import Figure from '../../../components/Figure.astro';
-import Gallery from '../../../components/Gallery.astro';
 
-Teammate A built the schedule API and diary v1, and Teammate B built bookmarks and the profile. The app was registered on ONE store as 1.0.0 on 2025-09-15 and re-uploaded as 1.0.0(3) on 2025-10-23.
+## What I achieved
 
-## Team and scope
+### Released on time after losing a teammate
+As team lead of three, I owned planning, the server and the recommendation. When a teammate had to leave just before the deadline, I cut the scope to what mattered, took over the vacant server-app integration and deployment, and registered the app on ONE store four days before submission.
 
-This covers the 2025 team period. The server is split by package and the app by feature.
-
-| Area | Me | Teammate A | Teammate B |
-|---|---|---|---|
-| Planning | Team lead (planning, coordination) | Full-stack development | Full-stack development |
-| Server | Place collection and enrichment (`tour`, `kakao`), explore and search (`explore`), recommendation (`curation`), media (`S3`), auth (`OAuth`, most of `user`), diary v2 API, deployment config | Schedule CRUD, diary (journey) entity and v1 API | Bookmarks and collections, profile edit and account deletion, in-app feedback |
-| Rec. server | All of the Python (FastAPI) server | — | — |
-| App | For You v1 and v2, most of Explore, auth, records, media, release builds | Part of the diary | Bookmarks and profile, part of the diary screens, part of Explore, design fixes |
-| Release | Dockerfile and compose (2025-09-12), ONE store registration (I am the seller) | — | — |
-
-## System architecture
+### No invented places in the recommendations
 
 <Figure
-  src="/img/projects/heat-trip/architecture.en.svg"
-  width={1000}
-  height={924}
-  alt="HeatTrip system architecture. The Flutter app calls the Spring server over REST, and for place details the app calls the Tourism Organization API directly. Spring uses MySQL, S3 with CloudFront, the Tourism Organization collection API and Kakao Local, and recommendations go through the Python recommendation server to OpenAI. Gold is mine, grey is Teammates A and B, teal is 2026 solo additions, and the OAuth2 providers are dashed because they exist only on the server."
-  caption="2025 team setup and 2026 solo additions (teal) — backend 47d161f/034c3dc, app 5313bc7"
+  src="/img/projects/heat-trip/recommend-flow.en.svg"
+  width={1200}
+  height={560}
+  alt="One recommendation. Given the mood input from the app, the LLM on the recommendation server picks two groups from 95 categories; Spring uses them to find places among about 50,000 real Tourism Organization sites and ranks them with a score of 0.6 × trait match + 0.4 × popularity. No place list goes into the prompt, so the LLM cannot invent a place."
 />
 
-- The server collects the place data; for the 'Overview' on a place's detail page, the app calls the Tourism Organization API directly.
-- The recommendation LLM sits in a separate Python server, and Spring turns its result into a ranked list of places. The cost is one more synchronous hop on the request path, with a Tomcat thread waiting during it.
+The LLM never sees a list of places; it only picks the categories that fit the mood, from a fixed list of 95. Spring finds the real places among about 50,000 Tourism Organization sites and ranks them with a scoring formula, so every recommendation is a place that actually exists. The recommendation server validates the LLM's response format and asks again when it does not fit.
 
-## Recommendation: what the LLM picks and what Spring does
+### 50,000 public-data places turned into usable data
+I collected and cleaned about 50,000 Tourism Organization places and enriched them with links and coordinates from the Kakao API, so recommendation and explore could use them directly.
 
-<Figure
-  src="/img/projects/heat-trip/recommend.en.svg"
-  width={1000}
-  height={938}
-  alt="Sequence of one recommendation (v2). The app sends emotion values and goal keywords to Spring, and Spring passes only the emotion values and keywords — no places — to the Python recommendation server. The recommendation server asks OpenAI with a closed list of 95 categories and returns validated category labels. Spring maps the labels to cat3 codes, reads candidates from MySQL, sorts them with its scoring formula and returns them to the app. A note in the figure: pad and energy are integers in the server DTO, so truncated values are used in steps 2 and 10."
-  caption="One recommendation (v2, store 1.0.0(3)) — code lines at 034c3dc"
-/>
+### Prepared for public operation on my own (2026)
+After the competition I reworked the server alone: authentication on the recommendation API, per-path rate limits and secret scanning. For slow search, I found a full scan in the query plan (EXPLAIN ANALYZE) and switched to FULLTEXT (ngram) search.
 
-**No places go into the prompt.** The LLM chooses from 95 category names and returns its picks in two groups. Because the output is a closed list, Spring maps the labels to cat3 codes with a category dictionary held in memory (`place_traits`, 95 rows) and filters places by those codes. The cost: labels missing from the dictionary are dropped, and an empty mapping makes it read every place (`findAll()`).
-
-**Spring's scoring formula, not the LLM, decides the order.** The final score is 0.6×trait match + 0.4×popularity. When the app sends a location, a distance score is blended in with a weight of 0.2. The constants were set by hand, and there is no record of validating them against data.
-
-**The recommendation server validates and repairs the LLM's output format.** It takes the response in JSON mode and validates it with Pydantic; on failure it re-asks, then repairs the comfort letter, then normalizes. Identical inputs are cached for five minutes. The cache lives in process memory, so it assumes a single instance.
-
-The contest submission (submitted 2025-09-19) is v1 (2025-09-10, `b6fac1c`), which has no LLM. v1 scored every place and grouped the results into 18 emotion categories (72 mappings). v2, which uses the LLM, came in on 2025-10-18 (`58da1b9`) and shipped in store build 1.0.0(3). Both versions use the same `ScoringService`.
-
-## Place data: collection and model
-
-<Figure
-  src="/img/projects/heat-trip/data.en.svg"
-  width={1000}
-  height={912}
-  alt="Place data collection order and overview ERD. Collection runs Tour API area list → clean and truncate → batch save to places, then branches into Kakao link and coordinate backfill, and CAT3 trait snapshot → search_text (2026). Below are the main tables of the place catalog (places, place_traits, place_trait_snapshots, place_features, place_kakao_links), emotion categories, emotion feedback, and users and content, with solid lines for foreign keys and dashed lines for logical keys without a foreign key."
-  caption="How place data is collected, and the main tables — counts from the local DB on 2026-10-01"
-/>
-
-- **Collection.** The server pulls the Tourism Organization area list (`areaBasedList2`), cleans and truncates it (`Place.sanitizeAndTruncate`) and saves it in batches. After saving, the work splits in two: one job enriches links and coordinates through Kakao Local (run once behind a property flag), and the other builds CAT3 trait snapshots, which since 2026 also fill `search_text`. The scheduler is commented out, so collection is run by hand, and no run history is kept.
-- **Scale.** There are 50,098 places (38,871 with an image). The category dictionary has 95 rows, and there are 18 emotion categories (72 mappings).
-- **Keys.** The place-side tables are joined by `contentid` and `cat3` without foreign keys. The schema is managed by Hibernate `ddl-auto` (no migration tool), and the FULLTEXT index is created with hand-written SQL.
-- **Infinite scroll.** A `(createdtime, contentid)` cursor travels as a Base64URL token, and the query reads size+1 rows to tell whether a next page exists. `contentid` as the second key prevents duplicates and gaps among rows with the same timestamp. The list screen keeps offset paging. The cost: the repo has no DDL for a composite index to back the cursor.
-- **Media.** The DB stores only the S3 key, and the URL is built at runtime from the CloudFront domain and the key. What a file belongs to is recorded as `ref_type/ref_id` (not a foreign key), and deletion is soft.
-
-## 2026 solo refactoring
-
-From 2026-03-19 to 06-18 I reworked the server alone, with a public repository and operation in mind.
-
-| Area | What changed (commit) | Cost |
-|---|---|---|
-| Preparing for public operation | `/api/curation/**` requires authentication, fewer paths open without it, per-path rate limits (in-memory fixed window), gitleaks secret scanning (`934caca`) | The already released 1.0.0(3) sends no token, so its For You screen now fails with a 302. Backward compatibility was not checked |
-| Search | `EXPLAIN ANALYZE` showed the count query doing a full scan while repeating a correlated subquery. The searchable text was denormalized into a single `search_text` column, and search switched to a FULLTEXT (ngram) index with `MATCH … AGAINST … IN BOOLEAN MODE` (`0a72056`) | Results differ from LIKE (single characters, special characters). Results are ordered by contentid, not relevance |
-| Recommendation call split, tests, observability | The recommendation-server call moved behind a Kotlin port/adapter (`12d351c`, 2026-04-19), with Kotlin DTOs and unit tests. Request-logging and error-alert AOP, a correlation id and masking. Errors are deduplicated by fingerprint and sent to Slack, optionally with a Spring AI summary | Some search and LLM DTO tests still pass when the change is reverted. The observability code has no tests and no record of an alert actually being sent |
-
-For search, the count took about 755 ms before and the list about 4.9 ms after (one measurement for '카페', "cafe"), and the two numbers come from different queries. Search had been split behind a port/adapter in the 2025-09 team period (`df3044f`), so the switch only touched the storage side.
-
-The app also moved to Today · Explore · [Record] · Feed · Me tabs and added an emotion check-in and a feed, but it was never released. The screens below were captured on 2026-10-01 against a local backend with demo data.
-
-<Gallery
-  caption="2026 solo refactoring app (not released) · local backend · demo data · captured 2026-10-01 · Korean UI"
-  cols={4}
-  ratio="720/1516"
-  images={[
-    { src: '/img/projects/heat-trip/refactor-2026/02-today-checkin.webp', alt: 'Today tab: “How do you feel today” — six emotion cards (joy, sadness, anxiety, anger, calm, excitement) and an intensity scale of 1–5, with a record button in the middle of the bottom tab bar (Korean UI)', caption: 'Today · emotion check-in', width: 720, height: 1516 },
-    { src: '/img/projects/heat-trip/refactor-2026/10-explore-search-list.webp', alt: 'Explore tab: emotion chips and keyword search (DMZ), list/map toggle, and a result list with a record button on each place (Korean UI)', caption: 'Explore · search list', width: 720, height: 1516 },
-    { src: '/img/projects/heat-trip/refactor-2026/12-feed-my-records.webp', alt: 'Feed tab, My records: a monthly emotion calendar with a streak counter and a diary card with a photo (demo data, Korean UI)', caption: 'Feed · my records', width: 720, height: 1516 },
-    { src: '/img/projects/heat-trip/refactor-2026/13-feed-together.webp', alt: 'Feed tab, Together: anonymous or handle-based emotion cards with reactions (me too, cheering you on, you look calm) and comments (demo data, Korean UI)', caption: 'Feed · together', width: 720, height: 1516 },
-  ]}
-/>
-
-## Limitations (if I fixed them)
-
-| Limitation | Impact | If I fixed it |
-|---|---|---|
-| The server DTO takes emotion values (PAD, energy) as integers | Decimal input mostly becomes 0, so emotion traits barely affect ranking or the LLM input. Only the mood chip, the goal keywords and sociability reach the LLM intact | Switch to real-number types and add an app–server contract test |
-| Recommendation-server call: the 180 s timeout applies to every retry, 4xx responses are retried too, a Tomcat thread waits on `.block()`, and there is no fallback | When the recommendation server or OpenAI is slow, request threads stay tied up and the recommendation fails | A short timeout, no retry on 4xx, and a rule-based (v1) fallback response |
-| An empty mapping reads every place (`findAll()`), there is no DDL for the composite index behind the cursor, and the schema is `ddl-auto` | Queries appear that read or sort a large table whole | Return an empty result for an empty mapping, and manage indexes and schema through migrations |
-| Tests do not catch regressions (they pass on revert), and the observability code has no tests or send records | There is no test to show a change is safe | Start with tests that fail on revert |
-| The public app's main does not compile (store build is `5313bc7`; recovery PR #9 is open) | The linked main cannot rebuild the released app | Merge PR #9 |
+## What I can bring to your team
+- **I ship on time even when the team is shaken.** I quickly decide what to keep and what to cut, and I fill the gap.
+- **I add LLM features on solid ground.** I limit what the LLM can choose to a closed list and take the facts from the database.
+- **I turn public data into service data.** Collection, cleaning and enrichment until it is ready for the screen.
 
 ---
 
-The backend and app code are public; the Python recommendation server is private. As of 2026-10 the server is not running, and only the ONE store listing record remains. The 2026-06 attempt to redesign the app is not in the public repos; that work later continued as [Pawloop](/en/projects/pawloop).
+The backend and app code are public; the Python recommendation server is private. The server is no longer running, and only the ONE store listing record remains. This app later continued as [Pawloop](/en/projects/pawloop).

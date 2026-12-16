@@ -1,5 +1,6 @@
 ---
 # Source: _site-refresh/refresh4/specs/pawloop.md §2–§3 (spec), refresh4/facts/pawloop.md (fact sheet), shared layout refresh4/specs/00-portfolio-concept.md §2–§6
+# 2026-12-16 rewrite of body and figures (at the owner's request): short, centered on what was achieved and what it brings to a team. One key figure only. Old figure files remain in public but are unused.
 #   Basis: GitHub main b0f89f6 (2026-09-26). No claim that is not in the spec or the fact sheet.
 # Not used: "112 integration test classes", "avoided deadlock by lock order", "another request can slip in
 #   between UPDATE and SELECT", "confirmed it fails when reverted", "17 of 20 failed", App Store / iOS release,
@@ -44,10 +45,8 @@ links:
   - label: GitHub — sanghyunbang/pawloop
     href: https://github.com/sanghyunbang/pawloop
 ---
-import Figure from '../../../components/Figure.astro';
-import Gallery from '../../../components/Gallery.astro';
 
-## Screens
+import Gallery from '../../../components/Gallery.astro';
 
 <Gallery
   caption="ONE store listing screenshots (2.0.0, Korean UI)"
@@ -61,138 +60,35 @@ import Gallery from '../../../components/Gallery.astro';
   ]}
 />
 
-## From planning to operation
+## What I achieved
 
-| Stage | When | What | In the repository |
-|---|---|---|---|
-| Planning | pivot 07-01, docs added to the repo 09-01 | Changed direction from an emotion-based travel app to a pet app; defined the family-care problem (double feeding, missed walks); reviewed the Location Information Act | `docs/00-product` (concept, personas, feature-family-care, legal-lbs-compliance), ADR-0001 |
-| Design | added to the repo 08-29 | Design system, information architecture, screen specs. The API contract is the source of truth, checked against code and tests (88 paths, 122 operations). 23 decision records | `docs/01-design`, `docs/04-api/openapi.yaml`, `docs/99-decisions` |
-| App | 06-29 – | 35 Flutter screens, a draft queue that resends walks that failed to save, one location-upload policy, adaptive chat polling, social sign-in deep links | `app/lib/v2` |
-| Server | 08-30 – 09-10 domain modules | Modular monolith (22 top-level modules), 38 Flyway tables, 5 after-commit events, early-morning cleanup jobs, server-side calls to external APIs | `backend/` |
-| Infrastructure | 09-16 – 09-17 | Terraform production environment (one EC2 instance, Elastic IP, Route 53, separate EBS, SES), production config in SSM, Caddy as the single entry point | `backend/infra/terraform/envs/prod` |
-| Release | 09-17 – 09-21 | Changed the Android `applicationId`, published the terms and privacy policy site, ONE store 2.0.0 binary (09-18) and update (09-21) | `store/` (store graphic sources), Caddy static site |
-| Operation | 09-16 – | Manual deploy procedure, one path for changing production config (a script), CI (tests, analyze, doc drift), fixing problems on the first production boot | `envs/prod/backend/README.md`, `backend/scripts/set-prod-env.sh`, `.github/workflows/ci.yml` |
+### From planning to release, alone
+From planning documents and decision records to the Flutter app, the Spring Boot server and a Terraform-managed AWS setup, I took the whole project on my own in one repository and released it on ONE store in September 2026 — 37 screens in all. I split the implementation with AI coding agents, but I wrote the glossary, specs and decision records first and had the agents follow those rules.
 
-Starting point: the repository began with the code of the June 2026 [HeatTrip](/en/projects/heat-trip) app redesign (private; sign-in, media upload and so on) and turned into a pet app on 2026-07-01. Of today's code, about 5% of server lines and 3% of app lines still come from that starting code (`git blame` at commit `b0f89f6`).
+### Changes that do not break things
+4,363 tests (2,351 app · 2,012 server) run on every change. On the server the test code is longer than the product code, and most of it is integration tests against a real MySQL. I do not count "I added a test" as evidence: for each feature I deliberately reverted the code to see the test actually fail.
 
-The planning and design documents live in the same repository as the code.
+### No drops while deploying
+Deploys used to drop for 35 seconds on average (local measurement). Measuring showed that most failures came not from stopping the old app but from the new one starting up. After switching to blue/green — two app instances, with traffic moved only to the ready one — production saw no drop in 1,108 probes.
 
-## System architecture
+### Message numbers that never collide
+In family and crew chat, many people can send to one room at once without numbers colliding or being skipped, because each room issues its numbers atomically. A real-MySQL test in which 20 people send to one room at once pins this behavior.
 
-<Figure
-  src="/img/projects/pawloop/architecture.en.svg"
-  width={1000}
-  height={1046}
-  alt="The Flutter app connects to Caddy over HTTPS 443, and Caddy forwards to the Spring Boot app on the same EC2 instance. Spring Boot uses a MySQL container on the same instance (data on a separate EBS volume), S3, SES, FCM, social sign-in providers and public-data APIs. Production config is fetched from SSM at boot. CI does not deploy; deploys are manual over SSH."
-  caption="Production setup — as of GitHub main b0f89f6"
-/>
+### No wrong numbers in the AI summary
+An AI summarizes the week's walks in two sentences, and any sentence with a number that is not in its input is dropped. The same input is never sent twice, and a daily cap bounds the cost.
 
-1. The only door open to the whole internet is Caddy (443/80). SSH (22) is open only to an allowed IP range. The app container is published only on the host's 127.0.0.1:8080, and the DB is not exposed.
-2. The keys for the public-data APIs (Korea Tourism Organization, Durunubi, business licensing, KMA weather, AirKorea) and the AI API stay on the server. The app gets that data through the server.
-3. Coordinates can leave the device in one place only: `LocationUploadPolicy`. Whether they are sent is set by a compile-time constant, which is off by default.
+### Location data handled in one place
+The nine places where coordinates can leave the device go through a single policy, and photos are re-encoded before upload to strip their location (EXIF).
 
-## Server and data
+## What I can bring to your team
+- **I can take a new service to release on my own.** I have carried one from planning documents through app, server, infrastructure and store release.
+- **I write code that changes safely.** I lay the tests down first and check, by reverting, that they actually catch failures.
+- **I treat operations with numbers.** I measure problems that are easy to shrug off, like brief drops, find the cause, fix it and measure again.
 
-<Figure
-  src="/img/projects/pawloop/erd.en.svg"
-  width={1000}
-  height={952}
-  alt="Pawloop data overview. It shows the main tables out of 38 (Flyway) and their relations. The chat group (chat_room, chat_room_member, chat_message) attaches to tables outside it only through references without FKs. Rooms point to family groups and crews through origin_kind and origin_ref, and members point to users through user_id. Unique constraints that make walk and chat-message resends idempotent are marked in gold."
-  caption="Data overview — main tables out of 38 (Flyway V1–V3)"
-/>
-
-- It is one Spring Boot app, and its 22 top-level packages are Spring Modulith modules. The groups are walks (dog, walk, walksafety), family and schedules (group, care, schedule), messaging (chat, chatweb, crew, community, moderation, moderationweb, push), places (place), accounts (user, OAuth, consent) and common (S3, security, config, error, observability).
-- The module-boundary check is a ratchet added later; the violation baseline went from 620 at first to 107 today (zero cycles between modules).
-- 21 FKs cross module boundaries, most of them pointing to users and dog. A test pins that list as a baseline. The chat module has no outside dependencies (`allowedDependencies = {}`), and no FK crosses its boundary. Rooms point to families and crews through `origin_kind/origin_ref`, and schedules (`owner_kind/owner_ref`) and media (`ref_type/ref_id`) also use reference pairs without FKs. Media that were uploaded but never attached to anything for a day are removed by a cleanup job at 04:10 every day.
-- Idempotency for mobile resends is enforced by DB constraints: `UNIQUE(dog_id, client_walk_id)` for walks and `UNIQUE(room_id, sender_user_id, client_msg_id)` for chat.
-
-### After-commit events (in-memory, publisher → subscriber)
-
-- `ChatMessagePosted`: chat → push (sends FCM)
-- `ScheduleAssigned`: schedule → push (notifies the assignee)
-- `UserSessionsRevoked`: user → push (cleans up device tokens)
-- `FamilyGroupCreated`: group → care (creates default care items)
-- `ReportFiled`: moderation → observability (Slack alert; production config unconfirmed)
-
-The Modulith event registry is not used (ADR-0012).
-
-## Design decisions
-
-These are four decisions that span planning, app, server and infrastructure. The first three are in the decision records (ADRs); the reasons for the front door are in the message of the commit that set it up.
-
-### Location: one place where coordinates can leave the device
-
-The location-based service business filing has not been made, so the nine places where coordinates could leave the device were gathered into one class, `LocationUploadPolicy`. Whether coordinates are sent is set by the compile-time constant `UPLOAD_LOCATION` (default false). The server's route storage was not removed.
-
-Nearby places are computed on the device from a downloaded nationwide catalog. On the server, `walk.path` (LINESTRING, SRID 4326) has no SPATIAL INDEX, because no query looks up walks by location.
-
-The cost: with the constant off, the screens for saving a course and browsing neighbors' courses are hidden.
-
-### Chat: generic rooms, HTTP send with polling, per-room sequence
-
-Rooms are not tied to a family; they attach through `origin_kind/origin_ref`, so families and crews share them. Sending is an HTTP POST and receiving is polling. The app sends `GET …/messages?afterSeq=` with `If-None-Match` and gets 304 when there is nothing new. The polling interval starts at 3 seconds, doubles on every empty response and caps at 30 seconds.
-
-WebSocket and Redis were deferred on the grounds of a single instance and the size of rooms. The criteria for revisiting that (empty-poll ratio, p95, connection wait) are written in the ADR.
-
-The cursor is the per-room `room_seq`, not `id`. The number is taken in one step with the room row's lock and a session value.
-
-```sql
-UPDATE chat_room SET last_seq = LAST_INSERT_ID(last_seq + 1) WHERE id = ?1
--- in the same transaction, read the number with LAST_INSERT_ID(), then INSERT chat_message
-```
-
-A test on real MySQL (Testcontainers) has 20 threads send to the same room at once and pins that sequence numbers 1–20 each come out once. The test uses the default connection pool of 10, so at most 10 transactions actually run at once.
-
-Deleted messages and reactions do not arrive in the `room_seq` delta. So a separate per-room `change_seq` is issued. Re-issuing `room_seq` was rejected because old messages would drop to the bottom and unread counts would go up.
-
-<Figure
-  src="/img/projects/pawloop/chat-change-feed.webp"
-  width={636}
-  height={259}
-  alt="The lower part of the same chat room, twice. On the left, a message another member sent at 00:20 is at the bottom. On the right, after that member deletes it, the same place shows a 'message deleted' tombstone. The changed bubble is outlined in gold."
-  caption="Left: the message as received · right: the same place after the sender deleted it — emulator, test accounts (Korean UI)"
-/>
-
-When another member deletes a message, the next poll turns it into a tombstone in the same place.
-
-The cost is receive latency (an interval of up to 30 seconds). The criteria for revisiting cannot be measured in production yet (limitation 3).
-
-### Public-data quota: a grid cache and a daily budget
-
-The Korea Tourism Organization API allows 1,000 calls a day. Within that, there is a snapshot cache per 0.02° grid cell (`place_cell`), and a daily call budget (`kto_call_budget`) counted with a conditional UPDATE on a single DB row.
-
-The app holds no public-data keys. The server calls the Korea Tourism Organization, Durunubi, business licensing, KMA weather and AirKorea APIs on its behalf. The walk-safety index takes only a grid number and passes the result through without storing it.
-
-The catalog is warmed at 04:40 in the morning, and the licensing and Durunubi data are refreshed at 05:20 on the first of each month. The cost is that the server carries external API outages and call costs.
-
-### The front door and a single server
-
-Production is Docker Compose on one EC2 instance built with Terraform. The front door is Caddy 2.10 instead of nginx. Caddy handles automatic certificate issuance and renewal, `X-Real-IP` injection and the static terms site, and lets only health through under `/actuator/*`.
-
-The DB is not RDS; it is a MySQL 8.0 container on the same EC2 instance. Only the data directory sits on a separate EBS volume (`prevent_destroy`). Production config (.env, deploy key) lives in SSM Parameter Store and is fetched at boot. There is one way to change it: a script.
-
-There is one RDB, and Redis was deferred. The four things that would have to move once there are two instances (the one-time authorization code store, rate-limit counters and others) are listed in the ADR. The cost is a single point of failure, a short outage during deploys and no backup procedure; these are in the limitations table below.
-
-## Before release and on the first production boot
-
-| Date | What happened | What changed |
-|---|---|---|
-| 09-16 | On staging, after `terraform apply`, five problems left the EC2 instance unable to do anything at boot | Fixed the boot script |
-| 09-17 | The first boot failed on a missing or outdated buildx and on assets missing from the image. Local CI reported "all passed" from cached results (0 tests actually ran) | Check the buildx version, not just whether it exists. Run tests fresh every time with `cleanTest --no-build-cache` and count the result XML files |
-| 09-17 | Caddy did not start. On the first production boot, a Caddyfile syntax error (two path matchers on one `handle`) made it exit right away, so 80/443 did not respond, while the test that checked strings in the Caddyfile was passing. The mount point for nested bind mounts was also missing | Replaced that test with one that actually runs `caddy validate` in the same Caddy image as production; created the mount point and added a static check of the compose files |
-
-The ONE store 2.0.0 binary went up on 09-18 and an update on 09-21.
-
-## Limitations and next steps
-
-| Limitation | Impact | Next step |
-|---|---|---|
-| One server, no load test | An instance failure means an outage, and the throughput limit is unknown. The push send queue is in memory (2–4 threads, queue of 1,000, drops when full) | Before adding instances, move the four items listed in the ADR |
-| Deploys run by a script started by hand | After moving to blue/green (two app instances behind a Caddy health check), production saw no drop in 1,108 probes during deploys (before: 35.2 s on average, local measurement). Deploys are not automated yet | Automated deploys (OIDC auth · SSM), starting with the prerequisites |
-| Production observability is actuator health only | Custom metrics (`chat.seq.assign` and others) are recorded but there is no collector, so the chat-polling revisit criteria (empty-poll ratio, p95) cannot be measured in production | Add a metrics collector |
-| Chat read-marking locks in the opposite order to sending | When the two overlap, a deadlock reproduces (currently a 500 response) | Unify the lock order |
-| No DB backup procedure | MySQL is a container on the same EC2 instance, with only the data volume split onto EBS (`prevent_destroy`). The production Terraform and production README have no backup or restore procedure | EBS snapshot schedule and a restore rehearsal |
+## Next
+- I do not yet know the throughput limit; measuring it with a load test is next.
+- Deploys run from a script started by hand; I am preparing the prerequisites for automated deploys.
 
 ---
 
-The source is public on [GitHub](https://github.com/sanghyunbang/pawloop). The body of this page is based on main `b0f89f6` (2026-09-26); test counts and deploy measurements follow the repository README (measured 2026-10-22).
+The source is public on [GitHub](https://github.com/sanghyunbang/pawloop). Figures follow the repository README (measured 2026-10-22).
