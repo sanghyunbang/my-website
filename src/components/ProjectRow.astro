@@ -89,16 +89,19 @@ const monogram = title.trim().charAt(0).toUpperCase();
         {highlight}
       </p>
     )}
-    <div class="mt-4 flex flex-wrap gap-1.5">
-      {tech.slice(0, 6).map((x) => (
-        <TechBadge label={x} />
-      ))}
-      {tech.length > 6 && (
-        <span class="inline-flex items-center rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-muted">
-          +{tech.length - 6}
-        </span>
-      )}
-    </div>
+    {/* 2026-12-16: 목록 카드는 요약 · 핵심 한 줄(결과)만 보여 주고, 기술 칩은 상세 페이지에만 둔다. tech를 넘기면 다시 보인다 */}
+    {tech.length > 0 && (
+      <div class="mt-4 flex flex-wrap gap-1.5">
+        {tech.slice(0, 6).map((x) => (
+          <TechBadge label={x} />
+        ))}
+        {tech.length > 6 && (
+          <span class="inline-flex items-center rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-muted">
+            +{tech.length - 6}
+          </span>
+        )}
+      </div>
+    )}
     <span class="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-ink transition-all duration-300 group-hover:gap-2">
       {cta ?? t('proj.viewmore')} <span class="text-accent">→</span>
     </span>

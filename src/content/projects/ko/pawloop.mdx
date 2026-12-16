@@ -4,7 +4,7 @@
 # 쓰지 않는 것: "통합 테스트 클래스 112", "잠금 순서로 교착 회피", "UPDATE와 SELECT 사이 끼어듦",
 #   "되돌리면 실패 확인", "20개 중 17개 실패", App Store·iOS 출시, 복구 시간(38분), "무사고", 사용자 수·다운로드·평점,
 #   "처음부터 새로 만든", "웹소켓"(채팅이 웹소켓이라는 주장. 보류한 대안으로만 언급), "Cloudflare",
-#   "RDS"(운영 DB가 RDS라는 주장), "CI/CD"·자동 배포, "무중단", "모니터링 운영"(Prometheus·Grafana는 운영에 없음),
+#   "RDS"(운영 DB가 RDS라는 주장), "CI/CD"·자동 배포, "모니터링 운영"(Prometheus·Grafana는 운영에 없음),
 #   위치정보 신고를 하지 않은 이유(사업자등록·재직 관련), "신고 완료", "경로를 서버에 저장한다"(현재형),
 #   "문서를 직접 썼다", 커밋 수(전 과정 표), 모듈 22·표 37·연산 122·화면 35를 metrics에 넣는 것
 # 본인 확인 전(명세 §7 Q1): 원스토어 2.0.0 빌드의 UPLOAD_LOCATION 값은 확인 전이다.
@@ -13,14 +13,16 @@
 # 그림: architecture.svg(1000×1046), erd.svg(1000×952)는 명세 §4(표 수는 V1–V3 실측 38로 정정), chat-change-feed.webp(636×259)는 명세 §5.
 #   리뷰 반영(2026-10-01): 채팅 그림은 두 화면의 아래쪽(날짜 칩부터)만 잘라 나란히 두고 바뀐 말풍선을 금색 테두리로 표시. 패널 제목은 캡션으로 옮김(ko/en 같은 파일).
 #   첫 문단은 머리 요약과 같은 내용이라 지움. 갤러리는 커버(지도·홈)와 겹치지 않게 산책부터.
-# 링크: 소스 비공개(레포 이름·링크 금지). 원스토어 링크는 src/data/profile.ts(links.apps)에서 자동으로 붙는다.
+# 링크: 저장소는 공개(sanghyunbang/pawloop). 원스토어 링크는 src/data/profile.ts(links.apps)에서 자동으로 붙는다.
+# 2026-12-16 개편: 요약·핵심 한 줄·지표를 결과 중심으로. 상태는 출시 준비 중(App Store · 서버는 작업·시연·심사 때). 테스트 수와 배포 측정은 README(2026-10-22 실측).
+#   블루/그린은 운영 측정(0 / 1,108)이 있어 '무중단'을 쓴다. 자동 배포는 아니다. AI 공저 비율은 싣지 않는다(본인 요청).
 kind: case
 title: Pawloop (포루프)
-summary: 반려견 산책 기록, 반려동반 장소 지도, 가족 케어·일정, 동네 커뮤니티·크루, 채팅을 묶은 앱입니다. 기획, Flutter 앱, Spring Boot 서버, AWS 인프라를 1인 개발로 진행해 2026년 9월 원스토어에 출시했고 지금 운영하고 있습니다. AI 코딩 에이전트와 함께 작성했고 커밋의 약 81%에 공저로 표기했습니다.
+summary: "반려견 산책 기록, 반려동반 장소 지도, 가족 케어·일정, 동네 커뮤니티·크루, 채팅을 묶은 앱입니다. 기획, Flutter 앱, Spring Boot 서버, AWS 인프라를 혼자 만들어 2026년 9월 원스토어에 출시했고, 지금은 App Store 출시를 준비하고 있습니다. 운영 서버는 작업·시연·심사 때 켭니다."
 role: 1인 개발 — 기획, Flutter 앱, Spring Boot 서버, AWS 인프라, 원스토어 출시, 운영
 period: 2026.06 – 현재 · 2026.09 원스토어 출시
 tech: [Flutter, Java 21 · Spring Boot 3.5, MySQL 8 · Flyway, AWS EC2 · S3 · SES · Route 53, Terraform, Caddy, Spring Modulith, Docker Compose, FCM, Testcontainers, GitHub Actions]
-highlight: 기획 문서와 설계 결정 기록(ADR 23건)부터 Flutter 앱, Spring 서버, Terraform 운영 환경, 원스토어 출시(09-18)와 업데이트(09-21)까지 한 레포에서 1인 진행
+highlight: "화면 37개 규모의 앱·서버를 혼자 출시하고, 테스트 4,363개와 블루/그린 배포(운영에서 1,108번 재는 동안 끊김 0)로 바뀌어도 깨지지 않게 지킴"
 order: 1
 cover: /img/projects/pawloop/cover.webp
 coverWidth: 1024
@@ -31,13 +33,15 @@ metrics:
   - value: "2.0.0"
     label: 원스토어 출시
     note: 2026-09-18 바이너리 · 09-21 업데이트
-  - value: "23건"
-    label: 설계 결정 기록(ADR)
-    note: 기획·법·디자인·앱·서버 포함, 대안 비교 18건
-  - value: "1,994건 · 실패 0"
-    label: 백엔드 테스트 전체 실행
-    note: 2026-09-30 GitHub main, 약 18분
-links: []
+  - value: "4,363개"
+    label: 변경마다 도는 테스트 (앱 2,351 · 서버 2,012)
+    note: 2026-10-22 실측 · 실행된 개수
+  - value: "0 / 1,108"
+    label: 블루/그린 배포 중 끊긴 탐침 (운영)
+    note: 전에는 배포마다 평균 35.2초 끊김(로컬 측정)
+links:
+  - label: GitHub — sanghyunbang/pawloop
+    href: https://github.com/sanghyunbang/pawloop
 ---
 import Figure from '../../../components/Figure.astro';
 import Gallery from '../../../components/Gallery.astro';
@@ -70,7 +74,7 @@ import Gallery from '../../../components/Gallery.astro';
 
 출발점: [HeatTrip](/projects/heat-trip)의 2026-06 앱 재설계 코드(비공개, 로그인·미디어 업로드 등)로 저장소를 시작했고, 2026-07-01 반려 앱으로 방향을 바꿨습니다. 지금 코드 중 그 출발 코드에서 온 줄은 서버 약 5%, 앱 약 3%입니다(`git blame`, 커밋 `b0f89f6` 기준).
 
-기획·설계 문서는 코드와 같은 레포에서 관리했고, 다수가 AI 공저 커밋으로 들어왔습니다.
+기획·설계 문서는 코드와 같은 레포에서 관리했습니다.
 
 ## 시스템 구성
 
@@ -183,11 +187,11 @@ RDB 하나로 두고 Redis는 보류했습니다. 인스턴스가 둘이 되는 
 | 한계 | 영향 | 다음 단계 |
 |---|---|---|
 | 서버 1대, 부하 테스트는 하지 않음 | 인스턴스 장애가 곧 중단이고, 처리 한계를 모릅니다. 푸시 발송 큐는 인메모리입니다(스레드 2–4, 큐 1,000, 넘치면 버림) | 인스턴스를 늘리기 전에 ADR 목록의 네 가지를 옮기기 |
-| 배포가 수동(SSH → `git pull` → `docker compose up -d --build`) | 컨테이너를 다시 만드는 동안 짧게 끊깁니다. 진입점이 `sh -c`라 SIGTERM이 JVM에 닿지 않을 수 있습니다 | 이미지 빌드·배포 자동화, exec 형식 진입점 |
+| 배포는 스크립트를 손으로 실행 | 블루/그린(앱 두 벌 + Caddy 헬스 체크)으로 바꾼 뒤 배포 중 끊김은 운영에서 1,108번 재는 동안 0입니다(전에는 평균 35.2초, 로컬 측정). 자동 배포는 아직 아닙니다 | 자동 배포(OIDC 인증 · SSM)는 선행 조건부터 |
 | 운영 관측 수단이 actuator health뿐 | 커스텀 지표(`chat.seq.assign` 등)는 기록되지만 수집기가 없습니다. 그래서 채팅 폴링의 되돌릴 기준(빈 폴링 비율, p95)을 운영에서 잴 수 없습니다 | 메트릭 수집기 도입 |
 | 채팅 읽음 처리의 잠금 순서가 전송과 반대 | 둘이 겹치면 교착이 재현됩니다(현재 500 응답) | 잠금 순서 통일 |
 | DB 백업 절차가 없음 | MySQL은 같은 EC2의 컨테이너이고, 데이터 볼륨만 EBS로 분리(`prevent_destroy`)했습니다. 운영 Terraform과 운영 README에 백업·복구 절차가 없습니다 | EBS 스냅샷 주기와 복구 리허설 |
 
 ---
 
-소스는 비공개이고 시연과 코드 워크스루는 요청하면 할 수 있습니다. 기준은 GitHub main `b0f89f6`(2026-09-26)입니다.
+소스는 [GitHub](https://github.com/sanghyunbang/pawloop)에 공개되어 있습니다. 이 페이지 본문은 main `b0f89f6`(2026-09-26) 기준이고, 테스트 수와 배포 측정은 저장소 README(2026-10-22 실측)를 따릅니다.

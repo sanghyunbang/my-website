@@ -18,7 +18,7 @@ summary: 감정 입력(감정 칩, PAD 슬라이더, 에너지, 사교성, 여�
 role: 3인 팀 리드 — 기획, 백엔드(장소 수집·탐색·추천·미디어·인증), Python 추천 서버, 앱 추천·탐색 화면, 배포·원스토어 출시
 period: 2025.07–11 공모전(팀 Hit다Heat, 3인) · 2026.03–06 개인 리팩토링
 tech: [Java 21 · Spring Boot 3.5, MySQL 8 (FULLTEXT ngram), Python · FastAPI · Pydantic, OpenAI API (추천 서버), Flutter, AWS S3 · CloudFront, Spring Security · JWT, JPA, Docker Compose, Kotlin (2026)]
-highlight: LLM에는 장소 약 5만 곳 대신 95개 카테고리 이름만 주고, 고른 라벨을 카테고리 코드(cat3)로 바꿔 Spring의 점수식으로 장소를 고르고 순위를 매기도록 역할을 나눔
+highlight: "추천 장소를 LLM이 지어내지 않게, LLM은 95개 분류 중에서만 고르고 관광공사 실제 장소 약 5만 곳에서 Spring 점수식이 장소와 순위를 정하도록 역할을 나눔"
 order: 4
 award: tour-data-2025
 cover: /img/projects/heat-trip/cover.webp
@@ -143,4 +143,4 @@ import Gallery from '../../../components/Gallery.astro';
 
 ---
 
-백엔드와 앱 코드는 공개되어 있고, Python 추천 서버는 비공개입니다. 서버는 2026-10 현재 운영하지 않고, 원스토어 등록 기록만 남아 있습니다. 2026-09-30 이후 레포의 정리 커밋(README, 설정 클래스 등)은 AI 코딩 에이전트가 작성했고 트레일러로 표기했습니다. 2026-06의 앱 재설계 시도는 공개 레포에 없고, 이후 [Pawloop](/projects/pawloop)으로 이어졌습니다.
+백엔드와 앱 코드는 공개되어 있고, Python 추천 서버는 비공개입니다. 서버는 2026-10 현재 운영하지 않고, 원스토어 등록 기록만 남아 있습니다. 2026-06의 앱 재설계 시도는 공개 레포에 없고, 이후 [Pawloop](/projects/pawloop)으로 이어졌습니다.

@@ -4,15 +4,15 @@
 # 기간·이력서 한 줄은 src/data/profile.ts(resumeProjects.scout)
 kind: case
 title: SCOUT
-summary: 공개된 가치평가 방법론(다모다란식 DCF와 몬테카를로 시뮬레이션)으로 종목의 적정가치를 범위와 분포로 보여 주는 서비스입니다. 출시 전인 1인 개발 프로젝트이고, AI 코딩 에이전트와 함께 작성해 커밋에 공저로 표기했습니다. 사업화를 준비 중인 비공개 프로젝트라 소스와 모델 파라미터는 공개하지 않습니다.
+summary: "공개된 가치평가 방법론(다모다란식 DCF와 몬테카를로 시뮬레이션)으로 종목의 적정가치를 범위와 분포로 보여 주는 서비스입니다. 출시 전인 1인 개발 프로젝트입니다. 사업화를 준비 중인 비공개 프로젝트라 소스와 모델 파라미터는 공개하지 않습니다."
 role: 1인 개발 — 기획, 엔진, 백엔드, 앱, 운영 콘솔
 tech: [Kotlin, Spring Boot, PostgreSQL, Flyway, Testcontainers, Flutter, React, Next.js]
-highlight: 모델 입력값은 승인 관문을 통과해야만 바뀌고, LLM 자문도 관문에 제안만 할 수 있는 구조
+highlight: "LLM 기능을 늘려도 쓰임별 하루·월 비용 상한과 호출 기록으로 비용 폭주를 막고, 근거가 입력 자료에 없는 LLM 제안은 반영 전에 걸러 적정가치가 오염되지 않게 함"
 order: 2
 cover: /img/projects/scout/architecture.svg
 coverWidth: 1200
 coverHeight: 700
-coverAlt: "SCOUT 시스템 구조도: 앱·웹·콘솔 → Spring Boot API → Kotlin 엔진·PostgreSQL, 입력값은 승인 관문을 거쳐 반영"
+coverAlt: "SCOUT 시스템 구조도: 앱·웹·콘솔 → Spring Boot API → Kotlin 엔진·PostgreSQL, 입력값 변경은 파라미터 관문을 지남"
 ogImage: /img/projects/scout/og.jpg
 links: []
 ---
@@ -21,7 +21,7 @@ import Gallery from '../../../components/Gallery.astro';
 
 SCOUT는 공개된 가치평가 방법론(다모다란식 DCF와 몬테카를로 시뮬레이션)으로 종목의 적정가치를 계산하는 서비스입니다. 적정가치는 숫자 하나가 아니라 범위와 분포로 보여 줍니다. 1인 개발 프로젝트이며, 지금은 출시 전 점검 단계입니다.
 
-가치평가 엔진은 Spring에 의존하지 않는 순수 Kotlin 모듈로 분리했습니다. 그 위에 Spring Boot API, Flutter 앱, React 운영 콘솔, Next.js 웹을 올렸습니다. 모델 입력값은 수동 입력, 공시 수집, 기준 데이터, LLM 자문 등 어느 출처에서 오든 제안으로만 들어오고, 승인 관문을 통과해야 바뀝니다. 공시 수집 경로는 최신성 판정에서 뒤진 종목에 갱신 제안을 만듭니다. LLM 자문도 이 관문에 제안만 할 수 있습니다.
+가치평가 엔진은 Spring에 의존하지 않는 순수 Kotlin 모듈로 분리했습니다. 그 위에 Spring Boot API, Flutter 앱, React 운영 콘솔, Next.js 웹을 올렸습니다. 모델 입력값의 변경은 수동 입력, 공시 수집, 기준 데이터, LLM 자문 등 어느 출처에서 오든 파라미터 관문(대기열)을 지나고, 결과는 승인·반려·자동 반영으로 남습니다. 공시 수집 경로는 최신성 판정에서 뒤진 종목에 갱신 제안을 만듭니다. LLM 자문도 이 관문에 제안만 할 수 있습니다.
 
 앱은 안전마진으로 "지금 사도 되는 가격인지"를 보여 주고, 추격매수를 하려는 순간에는 멈춤 질문으로 개입합니다.
 

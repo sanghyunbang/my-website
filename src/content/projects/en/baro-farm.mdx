@@ -18,7 +18,7 @@ summary: "A five-person team project (Programmers Dev Course): a farm-to-table p
 role: Backend (team of 5) — member/auth service, gateway auth filters, OPA policy and bundle service, user- and seller-status propagation
 period: 2025.11.29–2026.01.27 team project (semi & final) · 2026.02 module cleanup (team repo main) · 2026.03 personal branch (not merged)
 tech: [Spring Cloud Gateway, Spring Security · JWT, OPA (Rego), Kafka, Redis, Resilience4j, Java 21 · Spring Boot 3.5, OAuth2 (Kakao · Naver), OpenFeign, JPA, MySQL]
-highlight: "Kept only coarse permissions in the token, and designed and built the path that carries suspensions, withdrawals and seller approvals into authorization data: Kafka → policy bundle service → OPA polling"
+highlight: "To stop users whose rights changed before their tokens expire, kept only coarse roles in tokens and designed and built a path that carries suspensions, withdrawals and seller approvals into OPA's authorization data via Kafka → policy bundle service → OPA polling"
 order: 3
 cover: /img/projects/baro-farm/architecture.en.svg
 coverWidth: 1200

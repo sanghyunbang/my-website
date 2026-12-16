@@ -19,7 +19,7 @@ summary: A mobile travel service that recommends places from Korea Tourism Organ
 role: Team Lead (team of 3) — planning, backend (place collection, explore, recommendation, media, auth), Python recommendation server, app recommendation & explore screens, deployment and ONE store release
 period: 2025.07–11 competition (team Hit다Heat, 3 people) · 2026.03–06 solo refactoring
 tech: [Java 21 · Spring Boot 3.5, MySQL 8 (FULLTEXT ngram), Python · FastAPI · Pydantic, OpenAI API (recommendation server), Flutter, AWS S3 · CloudFront, Spring Security · JWT, JPA, Docker Compose, Kotlin (2026)]
-highlight: Gave the LLM only 95 category names instead of ~50,000 places; Spring maps the chosen labels to category codes (cat3) and selects and ranks places with its own scoring
+highlight: "Kept the LLM from inventing places: it only chooses among 95 categories, and Spring's scoring picks and ranks the places from ~50,000 real Tourism Organization sites"
 order: 4
 award: tour-data-2025
 cover: /img/projects/heat-trip/cover.webp
@@ -144,4 +144,4 @@ The app also moved to Today · Explore · [Record] · Feed · Me tabs and added 
 
 ---
 
-The backend and app code are public; the Python recommendation server is private. As of 2026-10 the server is not running, and only the ONE store listing record remains. Cleanup commits in the repos from 2026-09-30 on (README, config classes and the like) were written by an AI coding agent and are marked with commit trailers. The 2026-06 attempt to redesign the app is not in the public repos; that work later continued as [Pawloop](/en/projects/pawloop).
+The backend and app code are public; the Python recommendation server is private. As of 2026-10 the server is not running, and only the ONE store listing record remains. The 2026-06 attempt to redesign the app is not in the public repos; that work later continued as [Pawloop](/en/projects/pawloop).

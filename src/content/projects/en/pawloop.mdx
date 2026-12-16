@@ -19,11 +19,11 @@
 # Links: source is private (no repo name or link). The ONE store link is appended from src/data/profile.ts (links.apps).
 kind: case
 title: Pawloop
-summary: An app that brings together dog-walk tracking, a map of pet-friendly places, shared family care and schedules, a neighborhood community with crews, and chat. Planning, the Flutter app, the Spring Boot server and the AWS infrastructure were done solo; it was released on ONE store in September 2026 and is in operation. It was written with an AI coding agent, and about 81% of commits carry a co-author trailer.
+summary: "An app that brings together dog-walk tracking, a map of pet-friendly places, shared family care and schedules, a neighborhood community with crews, and chat. I built the planning, the Flutter app, the Spring Boot server and the AWS infrastructure alone and released it on ONE store in September 2026; the App Store release is in preparation. The production server runs during work, demos and reviews."
 role: Solo — planning, Flutter app, Spring Boot server, AWS infrastructure, ONE store release, operation
 period: 2026.06 – present · released on ONE store 2026.09
 tech: [Flutter, Java 21 · Spring Boot 3.5, MySQL 8 · Flyway, AWS EC2 · S3 · SES · Route 53, Terraform, Caddy, Spring Modulith, Docker Compose, FCM, Testcontainers, GitHub Actions]
-highlight: From planning documents and 23 decision records (ADRs) to the Flutter app, the Spring server, a Terraform-managed production setup, the ONE store release (09-18) and its update (09-21) — solo, in one repository
+highlight: "Released an app and server of 37 screens on my own, and kept them from breaking under change with 4,363 tests and blue/green deploys (0 drops in 1,108 production probes)"
 order: 1
 cover: /img/projects/pawloop/cover.webp
 coverWidth: 1024
@@ -32,15 +32,17 @@ coverAlt: Pawloop ONE store feature graphic — map and home screens
 ogImage: /img/projects/pawloop/og.jpg
 metrics:
   - value: "2.0.0"
-    label: Released on ONE store
-    note: binary 2026-09-18 · update 09-21
-  - value: "23"
-    label: Decision records (ADRs)
-    note: planning, legal, design, app, server; 18 compare alternatives
-  - value: "1,994 · 0 failed"
-    label: Full backend test run
-    note: GitHub main on 2026-09-30, about 18 min
-links: []
+    label: ONE store release
+    note: 2026-09-18 binary · 09-21 update
+  - value: "4,363"
+    label: tests run on every change (2,351 app · 2,012 server)
+    note: measured 2026-10-22 · tests actually executed
+  - value: "0 / 1,108"
+    label: probes dropped during blue/green deploys (production)
+    note: before, each deploy dropped 35.2 s on average (local measurement)
+links:
+  - label: GitHub — sanghyunbang/pawloop
+    href: https://github.com/sanghyunbang/pawloop
 ---
 import Figure from '../../../components/Figure.astro';
 import Gallery from '../../../components/Gallery.astro';
@@ -73,7 +75,7 @@ import Gallery from '../../../components/Gallery.astro';
 
 Starting point: the repository began with the code of the June 2026 [HeatTrip](/en/projects/heat-trip) app redesign (private; sign-in, media upload and so on) and turned into a pet app on 2026-07-01. Of today's code, about 5% of server lines and 3% of app lines still come from that starting code (`git blame` at commit `b0f89f6`).
 
-The planning and design documents live in the same repository as the code; many came in through AI co-authored commits.
+The planning and design documents live in the same repository as the code.
 
 ## System architecture
 
@@ -186,11 +188,11 @@ The ONE store 2.0.0 binary went up on 09-18 and an update on 09-21.
 | Limitation | Impact | Next step |
 |---|---|---|
 | One server, no load test | An instance failure means an outage, and the throughput limit is unknown. The push send queue is in memory (2–4 threads, queue of 1,000, drops when full) | Before adding instances, move the four items listed in the ADR |
-| Manual deploys (SSH → `git pull` → `docker compose up -d --build`) | There is a short break while containers are recreated. The entry point is `sh -c`, so SIGTERM may not reach the JVM | Automate image builds and deploys; exec-form entry point |
+| Deploys run by a script started by hand | After moving to blue/green (two app instances behind a Caddy health check), production saw no drop in 1,108 probes during deploys (before: 35.2 s on average, local measurement). Deploys are not automated yet | Automated deploys (OIDC auth · SSM), starting with the prerequisites |
 | Production observability is actuator health only | Custom metrics (`chat.seq.assign` and others) are recorded but there is no collector, so the chat-polling revisit criteria (empty-poll ratio, p95) cannot be measured in production | Add a metrics collector |
 | Chat read-marking locks in the opposite order to sending | When the two overlap, a deadlock reproduces (currently a 500 response) | Unify the lock order |
 | No DB backup procedure | MySQL is a container on the same EC2 instance, with only the data volume split onto EBS (`prevent_destroy`). The production Terraform and production README have no backup or restore procedure | EBS snapshot schedule and a restore rehearsal |
 
 ---
 
-The source is private; a demo or code walkthrough is available on request. Basis: GitHub main `b0f89f6` (2026-09-26).
+The source is public on [GitHub](https://github.com/sanghyunbang/pawloop). The body of this page is based on main `b0f89f6` (2026-09-26); test counts and deploy measurements follow the repository README (measured 2026-10-22).

@@ -11,10 +11,10 @@
 # 쓰지 않는 말: "기상청 단기예보", "백오프 재시도 2회", "스케줄러로 매일 자동 갱신", "조회 속도 개선", "CloudFront로 속도·안정성 확보", "큐레이션 글은 MongoDB에 저장"(단독), "카카오 로그인", "액세스 토큰 30분", "리프레시로 재발급", "VWorld를 서버에서 받아", "배포했다·운영했다", "테스트 작성", "PR 리뷰", "Flutter 앱을 만들었다", "팀장", 커밋·줄 비율, "인덱스로 반경 조회 최적화", 데이터 성격에 따라 나눴다는 의도 문구, 팀원 이름·계정명, CORS IP, 설정 값
 kind: case
 title: 오름 (OREUM)
-summary: 등산 경로를 지도 위에 구간 단위로 기록하고 나누는 등산 커뮤니티 웹 서비스입니다. KDT 풀스택 캠프(강남 하이미디어) 졸업 프로젝트로 4인 팀이 만들었고 졸업 프로젝트 우수상을 받았습니다. 백엔드·프론트 두 레포의 초기 구조와 서버 설정, 지도(산 검색·산악 예보·등산로), 큐레이션 글, 소셜 로그인·S3 업로드를 서버와 화면 양쪽에서 맡았습니다. 시연은 로컬 개발 서버에서 했고 소스는 비공개입니다.
+summary: 등산 경로를 지도 위에 구간 단위로 기록하고 나누는 등산 커뮤니티 웹 서비스입니다. K-디지털 트레이닝 자바 풀스택 과정(하이미디어아카데미)의 수료 프로젝트로 4인 팀이 만들었고, 과정 수료 우수상을 받았습니다. 백엔드·프론트 두 레포의 초기 구조와 서버 설정, 지도(산 검색·산악 예보·등산로), 큐레이션 글, 소셜 로그인·S3 업로드를 서버와 화면 양쪽에서 맡았습니다. 시연은 로컬 개발 서버에서 했고 소스는 비공개입니다.
 role: 4인 팀 — 레포 초기 구조·서버 설정, 지도·산악 예보, 큐레이션 글, 소셜 로그인·S3 업로드 (Spring Boot·React)
 tech: [Java 17, Spring Boot 3.5, Spring Security, OAuth2 Client / JWT, MyBatis, MySQL, MongoDB, Redis, WebClient (Reactor), AWS S3 / CloudFront, React 18, Redux Toolkit, Tailwind CSS, Kakao Maps]
-highlight: 글은 MySQL, 경로 구간(GeoJSON)은 MongoDB, 산악 예보는 Redis(12시간), 산 지점 153곳은 서버 메모리에 둔 지도 중심 기능을 서버와 화면 양쪽에서 구현
+highlight: "지도 위에 등산 경로를 구간 단위로 그리고 산악 예보를 바로 보여 주는 기능을, 데이터 성격에 맞춰 저장소를 나눠(MySQL · MongoDB · Redis) 서버와 화면 양쪽에서 구현"
 award: kdt-2025
 order: 5
 cover: /img/projects/oreum/architecture-cover.svg

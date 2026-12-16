@@ -66,22 +66,110 @@ export const person = {
 
 /* ───────────────────────── positioning ───────────────────────── */
 
+/*
+ * 2026-12-16 개편: 기술 이름·구조 나열 대신 "무엇을 맡길 수 있는 사람인지"가 먼저 보이게 바꿨다(본인 요청).
+ * 근거: career-vault(비공개) profile.md · answers-by-type.md · essays/project-entries.md(지원서 프로젝트 칸, 본인 확인 2026-12-13).
+ * 공개 사이트라 쓰지 않는 것: 회사의 출시 일정·고객·내부 체계 평가, 자소서용으로 지어낸 장면, 출처가 확인되지 않은 교착 숫자,
+ *   SCOUT 공개 규칙(ADR 0008)이 막는 것(저장소 링크·종목명·적정가·모델 파라미터 값·백테스트 결과·배포 세부).
+ */
 const ROLE: L10n = {
-  ko: 'Java · Spring Boot 백엔드 개발자',
-  en: 'Java · Spring Boot Backend Developer',
+  ko: '백엔드 개발자 · Java/Spring · Node.js',
+  en: 'Backend Developer · Java/Spring · Node.js',
 };
 const HEADLINE: L10n = {
-  ko: '데이터와 상태가 어긋나는 지점을 찾아, 구조로 막고 테스트로 고정합니다.',
-  en: 'I find where data and state drift apart, block it with structure, and pin it down with tests.',
+  ko: '바탕이 없는 일도 범위를 정해 출시까지 끌고 가고, 다 됐다는 것은 테스트로 보여 줍니다.',
+  en: 'I take work that starts from nothing all the way to release, and I show that it is done with tests.',
 };
 
+/** 홈 "이런 일을 맡길 수 있습니다" 한 칸: 능력 → 근거 → 맡기면 얻는 것 */
+export interface Capability {
+  id: string;
+  title: L10n;
+  body: L10n;
+  give: L10n;
+}
+
 export const positioning = {
-  /** 제출 PDF 1쪽 */
+  /** 이력서·PDF 1쪽 */
   role: ROLE,
-  /** 제출 PDF 1쪽 헤드라인 */
+  /** 이력서·PDF 1쪽 헤드라인, 홈 히어로 */
   headline: HEADLINE,
   /** 홈 히어로의 큰 장식 문구 */
   heroWords: { top: 'backend', script: 'developer' },
+  /**
+   * 홈 히어로 아래 근거 칩. 기술 이름 대신 확인된 사실만 짧게 둔다.
+   * 4,363 = Pawloop README 의 앱 2,351 + 서버 2,012(2026-10-22 실측) · 0 / 1,108 = 블루/그린 뒤 운영 배포 중 탐침(README)
+   */
+  proofs: {
+    ko: ['회계 모듈 단독 설계·개발 (재직 중)', 'Pawloop 1인 개발 · 원스토어 출시', '테스트 4,363개', '무중단 배포 실측 0 / 1,108'],
+    en: ['Accounting module, designed & built solo (current job)', 'Pawloop, solo · released on ONE store', '4,363 tests', 'Zero-downtime deploys: 0 / 1,108 probes'],
+  } satisfies L10nList,
+  /**
+   * 홈 히어로 바로 아래 칸. 칸마다 근거는 이 사이트의 프로젝트 페이지나 이력서에 있는 사실만 쓴다.
+   * - 회사(레이시스) 내용은 본인 말(2026-12-13 · 12-16). 회사 코드는 비공개라 저장소로 확인할 수 없다.
+   */
+  capabilities: [
+    {
+      id: 'zero-to-release',
+      title: { ko: '바탕이 없는 일을 출시까지', en: 'From nothing to release' },
+      body: {
+        ko: '회사에서 자사 ERP의 회계 모듈을 참고할 바탕 없이 맡아, 기존 회계 프로그램을 직접 써 보며 범위를 정하고 설계부터 테스트까지 혼자 진행하고 있습니다. 개인 프로젝트 Pawloop은 기획, Flutter 앱, Spring Boot 서버, AWS 인프라를 혼자 만들어 원스토어에 출시했습니다.',
+        en: 'At work I took on an ERP accounting module with no groundwork to build on: I scoped it by using existing accounting software myself, and I am carrying it from design through testing on my own. My personal project Pawloop — planning, Flutter app, Spring Boot server, AWS infrastructure — I built alone and released on ONE store.',
+      },
+      give: {
+        ko: '새 서비스나 모듈을 범위 정하기부터 맡길 수 있습니다.',
+        en: 'You can hand me a new service or module from the scoping stage.',
+      },
+    },
+    {
+      id: 'spec-to-test',
+      title: { ko: '요구사항을 확인할 수 있는 명세로', en: 'Requirements you can check' },
+      body: {
+        ko: '회계 모듈에 단위·DB 통합 테스트는 있는데 시스템 단계에서 무엇을 시험할지 정할 수 없던 때, 요구사항을 FR·NFR 번호와 MUST / MUST NOT 문장의 명세로 다시 써 시험할 것부터 정했습니다. 사용자 흐름은 Playwright E2E로 자동 확인합니다. Pawloop은 테스트 4,363개(앱 2,351 · 서버 2,012)로 변경마다 회귀를 잡습니다.',
+        en: 'When the accounting module had unit and DB integration tests but no way to decide what to test at the system level, I rewrote the requirements as specs with FR/NFR numbers and MUST / MUST NOT sentences, which settled what to test. User flows are checked automatically with Playwright E2E. In Pawloop, 4,363 tests (2,351 app · 2,012 server) catch regressions on every change.',
+      },
+      give: {
+        ko: '"다 됐다"를 말이 아니라 테스트로 보여 드립니다.',
+        en: 'I show “done” with tests, not with words.',
+      },
+    },
+    {
+      id: 'agents',
+      title: { ko: 'AI 에이전트와 일하는 체계', en: 'A working system with AI agents' },
+      body: {
+        ko: '회사에서는 여러 코딩 에이전트를 한 화면에서 나란히 돌리고(Herdr), 하루 두 번 봇이 커밋과 PR을 훑어 이슈를 정리합니다(ORCA). E2E가 돌 때 녹화한 화면은 사용 설명 영상이 되고, 화면이 바뀌면 에이전트 스킬·훅으로 영상을 다시 만듭니다. 개인 프로젝트에서는 규칙과 명세를 제가 정하고 구현을 에이전트와 나누며, 이슈 운영 규칙은 Agent Skill로 만들어 공개했습니다.',
+        en: 'At work I run several coding agents side by side (Herdr), and twice a day a bot reads the commits and PRs and tidies the issues (ORCA). Screens recorded while E2E tests run become how-to videos, and when a screen changes the videos are rebuilt with agent skills and hooks. In my own projects I set the rules and specs and split the implementation with agents, and I published my issue-management rules as an Agent Skill.',
+      },
+      give: {
+        ko: '반복 업무를 자동화해 팀이 설계와 검토에 시간을 쓰게 합니다.',
+        en: 'I automate the repetitive work so the team can spend its time on design and review.',
+      },
+    },
+    {
+      id: 'llm-guards',
+      title: { ko: 'LLM 기능에 안전장치를', en: 'Guardrails for LLM features' },
+      body: {
+        ko: 'LLM이 지어낸 값이 사용자에게 나가지 않게 합니다. Pawloop의 AI 주간 요약은 입력에 없는 숫자가 든 문장을 버리고, SCOUT는 쓰임별 하루·월 비용 상한과 호출 기록을 두고 근거가 입력 자료에 없는 제안을 반영 전에 거릅니다. HeatTrip은 LLM이 정해진 95개 분류 안에서만 고르고, 장소는 DB의 실제 관광지에서 찾게 했습니다.',
+        en: 'I keep values an LLM made up from reaching users. Pawloop’s weekly AI summary drops any sentence with a number that is not in its input; SCOUT caps spending per use case per day and month, logs every call, and filters out proposals whose evidence is not in the input before they are applied; HeatTrip lets the LLM choose only from a fixed list of 95 categories and finds the places among real tourist sites in the database.',
+      },
+      give: {
+        ko: 'LLM 기능을 붙여도 비용과 틀린 답이 통제되게 만듭니다.',
+        en: 'When I add LLM features, cost and wrong answers stay under control.',
+      },
+    },
+    {
+      id: 'integrity',
+      title: { ko: '데이터가 어긋나지 않게', en: 'Data that does not drift' },
+      body: {
+        ko: '동시에 들어온 요청이 같은 번호를 받지 않게 하고(Pawloop 채팅, 20명이 한 방에 동시에 보내는 실제 MySQL 테스트로 고정), 커밋된 일이 다른 서비스에 반드시 알려지게 합니다(BARO FARM 탈퇴 이벤트를 같은 트랜잭션에 쌓는 outbox). Pawloop 배포는 블루/그린으로 바꿔, 운영에서 1,108번 재는 동안 한 번도 끊기지 않았습니다.',
+        en: 'I make sure concurrent requests never get the same number (Pawloop chat, pinned by a real-MySQL test in which 20 people send to one room at once) and that committed changes always reach other services (a transactional outbox for withdrawal events in BARO FARM). After switching Pawloop deploys to blue/green, production saw no drop in 1,108 probes.',
+      },
+      give: {
+        ko: '데이터가 어긋나면 안 되는 업무를 믿고 맡길 수 있습니다.',
+        en: 'You can trust me with work where the data must not drift.',
+      },
+    },
+  ] satisfies Capability[],
   /**
    * 홈 상태 배지. null이면 렌더하지 않는다.
    * 레이시스 재직 중이라 구직 상태 문구는 내렸다. 문구가 정해지면 { ko, en }을 넣는다.
@@ -89,18 +177,20 @@ export const positioning = {
   statusBadge: null as L10n | null,
   /** 이력서 상단 요약 */
   summary: {
-    ko: `${HEADLINE.ko} 실제 SQL·실행 계획·로그를 읽어 병목과 구조적 결함을 고치고, 테스트가 초록인지보다 무엇을 실제로 확인하는지를 따집니다. 경영·경제 배경과 데이터 분석 경험으로 비즈니스·데이터 흐름을 함께 고려합니다.`,
-    en: `${HEADLINE.en} I read real SQL, query plans and logs to fix bottlenecks and structural flaws, and I check what a test actually verifies rather than trusting a green run. My business/economics background and data-analysis experience help me consider business and data flow together.`,
+    ko: `${HEADLINE.ko} 회사에서는 참고할 바탕 없이 ERP 회계 모듈을 맡아 범위 정하기부터 설계·개발·테스트까지 혼자 하고 있고, 개인 프로젝트 Pawloop은 기획부터 앱·서버·인프라·출시까지 혼자 했습니다. 요구사항을 확인할 수 있는 명세로 바꿔 무엇을 시험할지 정하고, AI 코딩 에이전트로 속도를 내되 결과는 테스트로 확인합니다. 경영·경제를 먼저 전공해 업무와 숫자가 어떻게 이어지는지 함께 봅니다.`,
+    en: `${HEADLINE.en} At work I own an ERP accounting module that started with no groundwork, from scoping through design, development and testing; my personal project Pawloop I took from planning through app, server, infrastructure and release on my own. I turn requirements into specs that can be checked so it is clear what to test, and I use AI coding agents for speed while confirming the results with tests. Having studied business and economics first, I look at how the work and the numbers connect.`,
   } satisfies L10n,
   /** About 소개 문단 */
   intro: {
     ko: [
-      'Java · Spring Boot로 서비스를 만들며, 동시에 온 요청이 같은 번호를 받는 문제, 권한이 바뀌었는데 이미 발급된 토큰은 그대로인 문제, 이벤트가 사라져 서비스 사이 데이터가 어긋나는 문제처럼 "기능은 동작하는데 데이터가 틀리는" 지점을 주로 다뤄 왔습니다. 개인 프로젝트는 AI 코딩 에이전트와 함께 만들었기 때문에, "통과했다"는 보고보다 테스트가 실제로 무엇을 확인하는지를 먼저 봅니다.',
-      '경영학·경제학을 먼저 전공했고, 데이터 분석과 강화학습 연구 보조를 경험했습니다.',
+      '저는 맡은 일을 처음부터 끝까지 끌고 가는 백엔드 개발자입니다. 지금 회사에서는 자사 ERP에 더할 회계 모듈을 참고할 바탕 없이 맡았습니다. 기존 회계 프로그램들을 직접 써 보며 기능을 뽑아 요구사항과 사용자 흐름을 정리했고, 범위를 중소기업 회계(K-GAAP)로 정한 뒤 설계부터 테스트까지 혼자 진행하고 있습니다.',
+      '제가 일하는 방식의 중심은 "다 됐다"를 보여 줄 수 있게 만드는 것입니다. 요구사항을 FR·NFR과 MUST / MUST NOT 문장의 명세로 바꿔 무엇을 시험할지 정하고, 사용자 흐름은 E2E로 확인합니다. 구현은 AI 코딩 에이전트와 나눠 하되 규칙과 명세는 제가 정하고, 테스트가 실제로 무엇을 확인하는지를 먼저 봅니다.',
+      '경영학·경제학을 먼저 전공했고, 데이터 분석과 강화학습 연구를 거쳐 개발로 왔습니다. 늦게 시작한 만큼 공모전, 팀 프로젝트, 개인 서비스를 직접 만들고 출시하며 배웠고, 지금은 그 경험을 회사의 실제 업무에 쓰고 있습니다.',
     ],
     en: [
-      'I build services with Java and Spring Boot, and most of my work has been on spots where “the feature works but the data is wrong” — concurrent requests getting the same sequence number, permissions that changed while already-issued tokens stayed the same, events that went missing and left services out of sync. I built my personal projects together with AI coding agents, so I look at what a test actually verifies before trusting a “passed” report.',
-      'I studied business administration and economics first, and have experience in data analysis and in assisting reinforcement-learning research.',
+      'I am a backend developer who carries the work I am given from start to finish. At my current company I took on an accounting module for our own ERP with no groundwork to build on. I used existing accounting software myself to pull out the features and organize them into requirements and user flows, scoped the module to small-business accounting (K-GAAP), and am carrying it from design through testing on my own.',
+      'At the center of how I work is making “done” something I can show. I turn requirements into specs with FR/NFR numbers and MUST / MUST NOT sentences so it is clear what to test, and I check user flows with E2E tests. I split the implementation with AI coding agents, but I set the rules and the specs, and I look first at what a test actually verifies.',
+      'I studied business administration and economics first, and came to development through data analysis and reinforcement-learning research. Having started late, I learned by building and releasing things myself — a competition entry, team projects, a personal service — and I now use that experience in real work at my company.',
     ],
   } satisfies L10nList,
   /**
@@ -159,6 +249,8 @@ const apps: StoreApp[] = [
     version: '2.0.0',
     versionDate: '2026-09',
     project: 'pawloop',
+    // 2026-11-05 부터 운영 서버를 작업·시연·심사 때만 켠다(출시 전 방침). 꺼져 있으면 받아도 로그인부터 실패한다.
+    status: { ko: '서버는 시연·심사 때 켭니다', en: 'the server runs during demos and reviews' },
   },
   {
     id: 'heat-trip',
@@ -221,50 +313,46 @@ export const experience: ExperienceItem[] = [
     id: 'raysis',
     // 영문 법인 표기 미확인 → en에서도 한국어 그대로
     org: { ko: '레이시스', en: '레이시스' },
-    role: { ko: '백엔드 개발자', en: 'Backend Developer' },
+    // 직급은 지원서(IP06). 회사 코드는 비공개 — 아래 불릿은 본인 말(2026-12-13 · 12-16)과 지원서 프로젝트 칸(본인 확인)만 쓴다.
+    // 공개 사이트라 쓰지 않는 것: 출시 일정, 고객·내부 이름, 회사 체계에 대한 평가, 확인되지 않은 교착 숫자.
+    role: { ko: '선임연구원 · 백엔드(프론트엔드 겸)', en: 'Senior Researcher · Backend (and frontend)' },
     start: '2026-07',
     end: 'present',
     bullets: {
-      ko: ['ERP 회계 모듈 · Node.js, MariaDB'],
-      en: ['ERP accounting module · Node.js, MariaDB'],
-    },
-    blurb: {
-      ko: '백엔드 개발자 · ERP 회계 모듈 · Node.js, MariaDB',
-      en: 'Backend Developer · ERP accounting module · Node.js, MariaDB',
-    },
-  },
-  {
-    id: 'cau-iacf',
-    org: { ko: '중앙대학교 산학협력단', en: 'Chung-Ang Univ. Industry-Academic Cooperation Foundation' },
-    role: { ko: '학생연구원', en: 'Student Researcher' },
-    start: '2023-09',
-    end: '2024-08',
-    bullets: {
       ko: [
-        'Multi-Armed Bandit / 강화학습 연구 보조 — 이론 분석, 실험 정리, 연구과제 수행 지원',
+        '자사 ERP에 더할 회계 모듈(중소기업 K-GAAP 회계)을 설계부터 개발·테스트까지 혼자 맡아 출시 준비 중 · Vue 3, TypeScript, Node.js, MariaDB',
+        '기존 회계 프로그램(WEHAGO · KcLep · 세무사랑 Pro 등)을 직접 써 보며 AI 에이전트와 기능을 뽑아 요구사항·사용자 흐름으로 정리하고, 사용자 흐름 단위로 개발',
+        '요구사항을 FR·NFR과 MUST / MUST NOT 문장의 명세로 다시 써 시스템 단계에서 무엇을 시험할지 정하고, 사용자 흐름은 Playwright E2E로 자동 확인',
+        'E2E 때 녹화한 화면을 사용 설명 영상으로 쓰고, 화면이 바뀌면 에이전트 스킬·훅으로 다시 만들어 늘 최신으로 유지 · 기능 질의와 입력 자동 채움 AI 챗봇',
+        '디자인 시스템(한 곳 수정이 전 화면에 반영) · 문서·이슈 관리 체계를 세우고 하루 두 번 봇이 커밋·PR을 훑어 이슈를 정리(ORCA) · 코딩 에이전트 병렬 운영(Herdr)',
       ],
       en: [
-        'Assisted Multi-Armed Bandit / reinforcement-learning research — theory analysis, experiment organization, project support',
+        'Own an accounting module for our own ERP (small-business K-GAAP accounting) from design through development and testing, now preparing for release · Vue 3, TypeScript, Node.js, MariaDB',
+        'Used existing accounting software (WEHAGO, KcLep, Semusarang Pro and others) myself to pull out the features with AI agents, organized them into requirements and user flows, and built by user flow',
+        'Rewrote the requirements as specs with FR/NFR numbers and MUST / MUST NOT sentences to settle what to test at the system level; user flows are checked automatically with Playwright E2E',
+        'Screens recorded during E2E runs become how-to videos, rebuilt with agent skills and hooks when a screen changes so they stay current · an AI chatbot for feature questions and form filling',
+        'A design system (one change reaches every screen) · set up documentation and issue management, with a bot that reads commits and PRs twice a day and tidies the issues (ORCA) · coding agents run in parallel (Herdr)',
       ],
     },
     blurb: {
-      ko: '학생연구원 · Multi-Armed Bandit / 강화학습 연구 보조',
-      en: 'Student Researcher · Multi-Armed Bandit / RL research',
+      ko: '선임연구원 · ERP 회계 모듈 단독 설계·개발',
+      en: 'Senior Researcher · ERP accounting module, designed and built solo',
     },
   },
   {
-    id: 'cau-intern',
-    org: { ko: '중앙대학교', en: 'Chung-Ang University' },
-    role: { ko: '연구 인턴', en: 'Research Intern' },
+    // 2026-12-16 연구 인턴(2023.01–08)과 학생연구원(2023.09–2024.08)을 한 칸으로 합쳤다(career-vault profile.md 7절처럼 한 이력).
+    id: 'cau-iacf',
+    org: { ko: '중앙대학교 산학협력단', en: 'Chung-Ang Univ. Industry-Academic Cooperation Foundation' },
+    role: { ko: '연구 인턴 → 학생연구원', en: 'Research Intern → Student Researcher' },
     start: '2023-01',
-    end: '2023-08',
+    end: '2024-08',
     bullets: {
-      ko: ['Bandit Algorithm / Reinforcement Learning 연구 인턴'],
-      en: ['Bandit Algorithm / Reinforcement Learning research intern'],
+      ko: ['Multi-Armed Bandit / 강화학습 연구 보조 — 이론 분석, 실험 정리, 연구과제 수행 지원'],
+      en: ['Assisted Multi-Armed Bandit / reinforcement-learning research — theory analysis, experiment organization, project support'],
     },
     blurb: {
-      ko: '연구 인턴 · Bandit Algorithm / 강화학습',
-      en: 'Research Intern · Bandit algorithms / RL',
+      ko: '연구 인턴 → 학생연구원 · Multi-Armed Bandit / 강화학습 연구 보조',
+      en: 'Research Intern → Student Researcher · Multi-Armed Bandit / RL research',
     },
   },
   {
@@ -301,13 +389,14 @@ export interface TrainingItem {
 export const training: TrainingItem[] = [
   {
     id: 'devcourse',
+    // 과정 이름은 팀 저장소 · 지원서 활동 칸(career-vault essays/project-entries.md 7절)
     name: {
-      ko: '프로그래머스 데브코스 · MSA 기반 Spring AI 심화 캠프',
-      en: 'Programmers Dev Course · MSA Spring AI Intensive',
+      ko: '프로그래머스 데브코스 심화 · Spring AI와 MSA를 활용한 백엔드 개발',
+      en: 'Programmers Dev Course (Advanced) · Backend with Spring AI and MSA',
     },
     detail: {
-      ko: 'Spring Cloud · MSA 백엔드 — BARO FARM(인증·인가 담당)',
-      en: 'Spring Cloud · MSA backend — BARO FARM (auth boundary)',
+      ko: '5인 팀 MSA 커머스 BARO FARM에서 인증·인가 경계 담당 · 수료 뒤 2026.04까지 팀원들과 고도화',
+      en: 'Owned the auth boundary of BARO FARM, a five-person MSA commerce project · kept improving it with the team until 2026.04',
     },
     start: '2025-11',
     end: '2026-01',
@@ -315,13 +404,14 @@ export const training: TrainingItem[] = [
   },
   {
     id: 'kdt',
+    // 과정 이름 · 상 이름은 상장과 수료증(career-vault profile.md 6 · 8절). 상장 문구는 "과정 수료 우수상"이다.
     name: {
-      ko: '강남 하이미디어 · KDT 풀스택 캠프',
-      en: 'Gangnam HiMedia · KDT Full-stack Bootcamp',
+      ko: '하이미디어아카데미 · K-디지털 트레이닝 클라우드 기반 자바 풀스택 과정',
+      en: 'HiMedia Academy · K-Digital Training, Cloud-based Java Full-stack',
     },
     detail: {
-      ko: 'Spring · React 풀스택 — 졸업 프로젝트 우수상 (오름 · 등산 커뮤니티)',
-      en: 'Spring · React full-stack — Excellence Award for the graduation project (OREUM, hiking community)',
+      ko: '120일 · 960시간 · 4인 팀 수료 프로젝트 오름(등산 커뮤니티) · 과정 수료 우수상',
+      en: '120 days · 960 hours · four-person capstone OREUM (hiking community) · Course Completion Excellence Award',
     },
     start: '2025-01',
     end: '2025-07',
@@ -462,13 +552,14 @@ export const awards: AwardItem[] = [
   },
   {
     id: 'kdt-2025',
+    // 상장 문구(2025.07.03, 하이미디어아카데미)를 따른다
     title: {
-      ko: 'KDT 풀스택 캠프 졸업 프로젝트 우수상',
-      en: 'Excellence Award, KDT Full-stack Bootcamp graduation project',
+      ko: '자바 풀스택 과정 수료 우수상',
+      en: 'Course Completion Excellence Award, Java Full-stack course',
     },
-    prize: { ko: '우수상', en: 'Excellence Award' },
-    event: { ko: 'KDT 풀스택 캠프 졸업 프로젝트', en: 'KDT Full-stack Bootcamp graduation project' },
-    issuer: { ko: '강남 하이미디어', en: 'Gangnam HiMedia' },
+    prize: { ko: '수료 우수상', en: 'Course Completion Excellence Award' },
+    event: { ko: 'K-디지털 트레이닝 자바 풀스택 과정', en: 'K-Digital Training Java Full-stack course' },
+    issuer: { ko: '하이미디어아카데미', en: 'HiMedia Academy' },
     date: '2025-07',
     work: { ko: '오름', en: 'OREUM' },
     project: 'oreum',
@@ -511,20 +602,24 @@ export function formatAward(a: AwardItem, lang: Lang, opts: { work?: boolean } =
 type SkillItem = string | L10n;
 
 export const skills = {
-  /** 홈 히어로 칩 */
-  hero: ['Java', 'Spring Boot', 'JPA', 'MySQL', 'Testcontainers', 'Kafka', 'Redis'],
   /**
-   * 이력서 Skills. 근거가 있는 것만 둔다.
-   * - Node.js·MariaDB: 레이시스(현재 업무)
-   * - Spring Modulith·Testcontainers·Terraform·Caddy·AWS EC2: Pawloop
-   * - Kotlin: SCOUT 엔진, HeatTrip LLM 연동부 일부
-   * - Android는 근거가 없어 뺐다.
+   * 이력서 Skills. 근거가 있는 것만 둔다. 홈에는 기술 칩을 두지 않는다(2026-12-16, positioning.proofs로 바꿈).
+   * - Node.js · MariaDB · Vue 3 · TypeScript · Sequelize · Playwright: 레이시스(현재 업무, 지원서 프로젝트 칸)
+   * - Spring Modulith · Testcontainers · Terraform · Caddy · AWS EC2 · Spring AI: Pawloop
+   * - Kotlin: SCOUT 엔진, HeatTrip LLM 연동부 일부 · React: 오름
+   * - Claude Code: 레이시스 · Pawloop · SCOUT
+   * - Android는 근거가 없어 뺐다. k6는 측정까지 하지 않아 뺐다.
    */
   groups: [
     {
       id: 'backend',
       label: { ko: 'Backend', en: 'Backend' },
-      items: ['Java', 'Kotlin', 'Spring Boot', 'Spring Security', 'Spring Cloud Gateway', 'Spring Modulith', 'JPA / Hibernate', 'Node.js'],
+      items: ['Java', 'Kotlin', 'Spring Boot', 'Spring Security', 'Spring Cloud Gateway', 'Spring Modulith', 'JPA / Hibernate', 'Node.js', 'Sequelize'],
+    },
+    {
+      id: 'front',
+      label: { ko: 'Frontend / App', en: 'Frontend / App' },
+      items: ['TypeScript', 'Vue 3', 'React', 'Flutter'],
     },
     {
       id: 'data',
@@ -533,18 +628,19 @@ export const skills = {
     },
     {
       id: 'infra',
-      label: { ko: 'Infra / Test', en: 'Infra / Test' },
-      items: ['Docker Compose', 'Caddy', 'AWS (EC2 · S3 · CloudFront)', 'Terraform', 'OPA', 'Testcontainers', 'GitHub Actions'],
+      label: { ko: 'Test / Infra', en: 'Test / Infra' },
+      items: ['Testcontainers', 'Playwright', 'Docker Compose', 'Caddy', 'AWS (EC2 · S3 · CloudFront)', 'Terraform', 'OPA', 'GitHub Actions', 'Git'],
     },
     {
       id: 'ai',
-      label: { ko: 'Data / AI', en: 'Data / AI' },
-      items: ['Python', { ko: 'LLM 연동', en: 'LLM integration' }, 'Data Analysis', 'Reinforcement Learning'],
-    },
-    {
-      id: 'etc',
-      label: { ko: 'Mobile / Etc.', en: 'Mobile / Etc.' },
-      items: ['Flutter', 'Git'],
+      label: { ko: 'AI / Data', en: 'AI / Data' },
+      items: [
+        { ko: 'AI 코딩 에이전트 운영 (Claude Code)', en: 'Running AI coding agents (Claude Code)' },
+        { ko: 'LLM 연동 (Spring AI · OpenAI)', en: 'LLM integration (Spring AI · OpenAI)' },
+        'Python',
+        'Data Analysis',
+        'Reinforcement Learning',
+      ],
     },
   ] as { id: string; label: L10n; items: SkillItem[] }[],
 };
@@ -589,22 +685,27 @@ export const resumeProjects: ResumeProject[] = [
       ko: 'Pawloop (포루프) — 반려견 산책·가족 케어 앱 (1인 개발)',
       en: 'Pawloop — dog-walking & family-care app (solo)',
     },
+    // 2026-12-16 결과 중심으로 다시 씀. 근거: pawloop README(2026-10-22 실측 테스트 수, 블루/그린 표), 이슈 #486(AI 요약 숫자 검사),
+    //   sanghyunbang/project-system(공개 Agent Skill). 저장소는 공개로 바뀌었다. AI 공저 비율은 싣지 않는다(본인 2026-12-16).
+    // 쓰지 않는 것: CI/CD · 자동 배포(배포는 스크립트를 손으로 돌린다), App Store 출시(준비 중), 사용자 수 · 다운로드.
     periods: [{ start: '2026-06', end: 'present' }],
     app: 'pawloop',
     size: 'full',
-    note: { ko: '소스 비공개 · 요청 시 시연', en: 'Source is private · demo on request' },
+    note: { ko: '소스 공개 (GitHub sanghyunbang/pawloop)', en: 'Source is public (GitHub sanghyunbang/pawloop)' },
     bullets: {
       ko: [
-        '1인 개발 — 기획·설계 문서(ADR 23건), Flutter 앱, Spring Boot 서버, AWS 인프라(Terraform), 원스토어 출시(2026.09)·운영. 커밋 약 81%는 AI 코딩 에이전트와 함께 작성(트레일러 표기)',
-        '좌표가 기기를 떠나는 9곳을 정책 하나(컴파일 타임 상수)로 모으고, 주변 장소는 전국 카탈로그를 받아 기기에서 거리 계산(위치기반서비스사업 신고 전)',
-        '채팅은 가족·크루 공용 방 + HTTP 전송·ETag 폴링(3→30초), 방별 순번을 LAST_INSERT_ID(last_seq + 1)로 원자 발급하고 실제 MySQL 20스레드 테스트로 고정',
-        'EC2 1대 운영(Caddy 단일 진입점, DB 데이터 EBS 분리, 설정 SSM, CI는 테스트·문서 드리프트, 배포 수동). 첫 운영 부팅의 Caddy 설정 오류 뒤 운영 이미지로 caddy validate를 실행하는 테스트로 교체 · 백엔드 테스트 1,994건 실패 0(2026-09-30)',
+        '반려견 산책·가족 케어·커뮤니티 앱을 기획부터 Flutter 앱, Spring Boot 서버, AWS 인프라, 원스토어 출시(2026.09)까지 1인 개발 — 구현은 AI 코딩 에이전트와 나누고 규칙과 명세는 직접 작성',
+        '화면 37개 규모의 앱·서버를 테스트 4,363개(앱 2,351 · 서버 2,012)로 지켜 변경마다 회귀를 잡음',
+        '로컬에서 평균 35초 끊기던 배포를 블루/그린으로 바꿔, 운영에서 1,108번 재는 동안 끊김 0',
+        'AI 주간 요약에 실제와 다른 숫자가 나가지 않게, 입력에 없는 숫자가 든 LLM 문장은 버림',
+        '방마다 메시지 번호가 겹치지 않게 원자적으로 발급하고, 20명이 한 방에 동시에 보내는 실제 MySQL 테스트로 고정 · 이슈 운영 규칙을 Agent Skill로 만들어 공개',
       ],
       en: [
-        'Solo — planning and design docs (23 ADRs), Flutter app, Spring Boot server, AWS infrastructure (Terraform), ONE store release (2026.09) and operation; about 81% of commits written with an AI coding agent (marked by trailers)',
-        'Gathered the nine places where coordinates can leave the device into one compile-time policy, and computed nearby places on the device from a nationwide catalog (no location-based service business filing has been made)',
-        'Chat: shared rooms for family and crews, HTTP send with ETag polling (3→30 s), per-room sequence issued atomically with LAST_INSERT_ID(last_seq + 1) and pinned by a 20-thread test on real MySQL',
-        'Single-EC2 production (Caddy as the only entry, DB data on separate EBS, config in SSM, CI runs tests and doc-drift checks, manual deploy). After a Caddy config error on first boot, replaced the string check with a test that runs caddy validate in the production image · 1,994 backend tests, 0 failures (2026-09-30)',
+        'Built a dog-walking, family-care and community app solo, from planning through the Flutter app, Spring Boot server, AWS infrastructure and ONE store release (2026.09) — implementation split with AI coding agents, rules and specs written by me',
+        'Kept an app and server of 37 screens safe with 4,363 tests (2,351 app · 2,012 server) that catch regressions on every change',
+        'Moved deploys that dropped for 35 s on average (local measurement) to blue/green — 0 drops in 1,108 probes in production',
+        'Kept wrong numbers out of the weekly AI summary by dropping any LLM sentence with a number that is not in the input',
+        'Issued per-room message numbers atomically so they never collide, pinned by a real-MySQL test in which 20 people send to one room at once · published my issue-management rules as an Agent Skill',
       ],
     },
   },
@@ -615,9 +716,11 @@ export const resumeProjects: ResumeProject[] = [
     name: { ko: 'SCOUT', en: 'SCOUT' },
     periods: [{ start: '2026-05', end: 'present', label: { ko: '1인 개발 · 출시 전', en: 'solo · pre-launch' } }],
     size: 'line',
+    // 2026-12-16 결과 중심으로. 근거: 비공개 scout-server 의 LlmGateway · LlmBudget · LlmRunStore(ADR 0076), AdvisorProposalSubmitter(ADR 0040)
+    //   — career-vault essays/project-entries.md 4절. "입력값은 승인 관문을 통과해야만 바뀐다"는 예외(자동 반영 · 기동 때 이관)가 있어 쓰지 않는다.
     summary: {
-      ko: '공개 가치평가 방법론(DCF · 몬테카를로)으로 적정가치 범위를 계산하는 서비스(AI 코딩 에이전트와 함께 작성, 커밋 공저 표기). 순수 Kotlin 엔진 + Spring Boot API(PostgreSQL · Testcontainers) + Flutter 앱. 사업화를 준비 중인 비공개 프로젝트라 소스는 공개하지 않습니다.',
-      en: 'A valuation service that estimates a fair-value range with public valuation methods (DCF · Monte Carlo), written with an AI coding agent (co-authorship marked in commits). Pure Kotlin engine + Spring Boot API (PostgreSQL · Testcontainers) + Flutter app. A private project being prepared as a business; the source is not public.',
+      ko: '공개 가치평가 방법론(DCF · 몬테카를로)으로 적정가치 범위를 계산하는 서비스입니다. LLM 기능을 늘려도 쓰임별 하루·월 비용 상한을 넘지 않고 모든 호출이 기록되며, 근거가 입력 자료에 없는 LLM 제안은 반영 전에 걸러 적정가치가 오염되지 않게 했습니다. 순수 Kotlin 엔진 + Spring Boot API + Flutter 앱. 사업화를 준비 중인 비공개 프로젝트라 소스는 공개하지 않습니다.',
+      en: 'A valuation service that estimates a fair-value range with public valuation methods (DCF · Monte Carlo). LLM features stay within per-use daily and monthly cost caps with every call logged, and LLM proposals whose evidence is not in the input data are filtered out before they are applied, so the valuation is not contaminated. Pure Kotlin engine + Spring Boot API + Flutter app. A private project being prepared as a business; the source is not public.',
     },
     disclaimer: { ko: '투자 자문이 아닙니다.', en: 'Not investment advice.' },
   },
@@ -632,18 +735,22 @@ export const resumeProjects: ResumeProject[] = [
     },
     periods: [{ start: '2025-11-29', end: '2026-01-27', label: { ko: '팀 프로젝트', en: 'team project' } }],
     size: 'full',
+    // 2026-12-16 목적 · 결과가 먼저 오게 다시 씀. "재로그인 없이 반영"은 쓰지 않는다(공개 main 의 정책이 지금 전부 허용이라,
+    // 그 동작은 01-22 ~ 01-25 커밋에서만 확인된다). 그래서 첫 불릿은 결과가 아니라 목적("막기 위해")으로 쓴다.
     bullets: {
       ko: [
-        '5인 팀 Spring Cloud MSA에서 인증·인가 경계 담당 — 회원·인증 서비스, Gateway 인증·인가 필터, OPA 정책·번들 서비스',
-        'Gateway에서 쿠키 JWT를 검증해 사용자 헤더를 다시 쓰고, 인가는 OPA에 질의(서비스·역할별 경로 규칙). OPA 오류·지연 시 503으로 닫음(서킷브레이커·벌크헤드·2초)',
-        '정지·탈퇴·판매자 승인을 Kafka hotlist 이벤트로 발행하고, 번들 서비스가 정책 번들을 다시 만들어 OPA가 10–60초 주기로 가져가도록 설계·구현. 같은 토픽으로 판매자 서비스 상태 동기화',
-        'HttpOnly·Secure·SameSite=Strict 쿠키, 리프레시 토큰 회전·폐기, 카카오·네이버 OAuth 계정 연결, 회원탈퇴 outbox(같은 트랜잭션 적재, 5회 실패 시 FAILED)',
+        '5인 팀 Spring Cloud MSA 커머스에서 인증·인가 경계 담당 — 회원·인증 서비스, 게이트웨이 인증·인가 필터, OPA 정책·번들 서비스',
+        '권한이 바뀐 사용자를 토큰 만료 전에 막기 위해, 정지·탈퇴·판매자 승인을 Kafka 이벤트로 발행하고 번들 서비스가 정책 번들을 다시 만들어 OPA가 10–60초마다 가져가는 경로를 설계·구현',
+        '탈퇴가 커밋되면 다른 서비스에 알릴 탈퇴 이벤트도 반드시 남도록, 같은 트랜잭션에 쌓는 outbox로 구현(5회 실패 시 FAILED)',
+        'OPA가 느려지거나 멈춰도 게이트웨이 전체가 함께 멈추지 않도록 서킷브레이커·벌크헤드(2초)로 격리하고, 판단할 수 없으면 503으로 닫음',
+        'HttpOnly·Secure·SameSite=Strict 쿠키, 리프레시 토큰 회전·폐기, 카카오·네이버 계정 연결',
       ],
       en: [
-        'Owned the auth boundary of a five-person Spring Cloud MSA — member/auth service, gateway auth filters, OPA policy and bundle service',
-        'Gateway validates the cookie JWT and rewrites user headers; authorization is an OPA query over per-service, per-role path rules, failing closed with 503 on OPA errors or delay (circuit breaker, bulkhead, 2 s)',
-        'Designed and built the path that publishes suspensions, withdrawals and seller approvals as Kafka hotlist events; a bundle service rebuilds the policy bundle and OPA pulls it every 10–60 s; the seller service syncs from the same topic',
-        'HttpOnly/Secure/SameSite=Strict cookies, refresh-token rotation and revocation, Kakao/Naver OAuth account linking, a withdrawal outbox (written in the same transaction, FAILED after 5 attempts)',
+        'Owned the auth boundary of a five-person Spring Cloud MSA commerce project — member/auth service, gateway auth filters, OPA policy and bundle service',
+        'To stop users whose rights changed before their tokens expire, designed and built a path that publishes suspensions, withdrawals and seller approvals as Kafka events; a bundle service rebuilds the policy bundle and OPA pulls it every 10–60 s',
+        'Made sure a committed withdrawal always leaves its event for the other services, with an outbox written in the same transaction (FAILED after 5 attempts)',
+        'Isolated OPA with a circuit breaker and bulkhead (2 s) so the whole gateway does not stall when OPA slows or stops, failing closed with 503 when it cannot decide',
+        'HttpOnly/Secure/SameSite=Strict cookies, refresh-token rotation and revocation, Kakao/Naver account linking',
       ],
     },
   },
@@ -666,18 +773,20 @@ export const resumeProjects: ResumeProject[] = [
     award: 'tour-data-2025',
     app: 'heat-trip',
     size: 'full',
+    // 2026-12-16 결과 중심으로. "제출 나흘 전 원스토어 등록" · 팀원 이탈은 career-vault answers-by-type 1절(본인 글).
+    // 755ms → 4.9ms 는 서로 다른 쿼리라 숫자를 뺐다.
     bullets: {
       ko: [
-        '3인 공모전 팀 리드(기획) — 백엔드(장소 수집·탐색·추천·미디어·인증), Python 추천 서버, 앱 추천·탐색 화면, 배포·원스토어 출시',
-        'LLM에는 장소 대신 95개 카테고리 이름만 주고(그룹 2개), Spring이 라벨을 cat3 코드로 바꿔 장소를 거르고 점수식으로 순위를 매김',
-        '관광공사 장소 약 5만 곳 수집·정제 뒤 Kakao 링크·좌표 보강과 카테고리 특성 스냅숏 생성. 무한 스크롤은 (createdtime, contentid) 커서 + size+1',
-        '(2026 개인) 추천 API 인증·경로별 레이트 리밋·비밀 스캔으로 공개 운영 정비. 검색은 EXPLAIN ANALYZE로 count 전체 스캔을 확인하고 search_text + FULLTEXT(ngram)로 전환(변경 전 count 약 755ms, 변경 후 목록 약 4.9ms — 서로 다른 쿼리, 1회 측정)',
+        '3인 공모전 팀 리드 — 백엔드(장소 수집·탐색·추천·인증), Python 추천 서버, 배포와 원스토어 출시 담당',
+        '마감 직전 팀원 한 명이 빠지자 범위를 줄이고 비게 된 서버·앱 연동과 배포를 넘겨받아, 제출 나흘 전 원스토어 등록',
+        '추천 장소를 LLM이 지어내지 않게 — LLM은 95개 분류 중에서만 고르고, 장소·순위는 실제 관광지 약 5만 곳에서 Spring 점수식이 정함',
+        '(2026 개인) 공개 운영을 위해 추천 API 인증·경로별 레이트 리밋·비밀 스캔을 더하고, 검색은 실행 계획(EXPLAIN ANALYZE)으로 전체 스캔을 찾아 FULLTEXT(ngram)로 전환',
       ],
       en: [
-        'Team lead (planning) of a three-person contest team — backend (place collection, explore, recommendation, media, auth), Python recommendation server, app recommendation & explore screens, deployment and ONE store release',
-        'Gave the LLM 95 category names instead of places (two groups chosen); Spring maps labels to cat3 codes, filters places and ranks them with its own scoring',
-        'Collected and cleaned ~50,000 Tourism Organization places, then backfilled Kakao links & coordinates and built category trait snapshots; infinite scroll uses a (createdtime, contentid) cursor with size+1',
-        '(2026, solo) Prepared for public operation with auth on the recommendation API, per-path rate limits and secret scanning; for search, found the count query\'s full scan with EXPLAIN ANALYZE and switched to search_text + FULLTEXT (ngram) (count ~755 ms before, list ~4.9 ms after — different queries, single measurement)',
+        'Team lead of a three-person competition team — backend (place collection, explore, recommendation, auth), Python recommendation server, deployment and ONE store release',
+        'When a teammate had to leave just before the deadline, cut the scope and took over the vacant server-app integration and deployment, registering the app on ONE store four days before submission',
+        'Kept the LLM from inventing places — it only chooses from a fixed list of 95 categories, and the places and their ranking come from ~50,000 real Tourism Organization sites scored in Spring',
+        '(2026, solo) Prepared for public operation with auth on the recommendation API, per-path rate limits and secret scanning; for search, found a full scan in the query plan (EXPLAIN ANALYZE) and switched to FULLTEXT (ngram)',
       ],
     },
   },
@@ -693,21 +802,19 @@ export const resumeProjects: ResumeProject[] = [
       ko: '오름 (OREUM) — 지도 기반 등산 커뮤니티 웹 서비스 (4인 팀)',
       en: 'OREUM — map-based hiking community web service (team of 4)',
     },
-    periods: [{ start: '2025-06', end: '2025-07', label: { ko: 'KDT 졸업 프로젝트', en: 'KDT graduation project' } }],
+    periods: [{ start: '2025-06', end: '2025-07', label: { ko: 'KDT 수료 프로젝트', en: 'KDT capstone project' } }],
     award: 'kdt-2025',
     size: 'full',
     bullets: {
       ko: [
-        '백엔드·프론트 두 레포의 초기 구조(Spring Boot, React 라우트·Redux·개발 프록시)와 서버 설정·빌드 파일 관리',
-        '지도(산 검색 · 산악 예보 · 등산로), 큐레이션 글, 소셜 로그인(OAuth2 · JWT) · S3 업로드의 백엔드와 프론트 담당 (Spring Boot · React)',
-        '산악 예보는 산 153곳을 묶어 수집해 Redis(TTL 12시간)에 두고, 지도 API는 Redis만 읽게 분리 (최종 코드는 자동 갱신 꺼짐)',
-        '큐레이션 글은 공통 정보를 MySQL에, 경로 구간(GeoJSON 좌표)을 MongoDB에 두고 postId로 연결해 지도 위에 경로 표시',
+        '백엔드·프론트 두 레포의 초기 구조와 서버 설정을 잡아 4인이 같은 뼈대 위에서 개발을 시작하게 하고, 지도·큐레이션 글·소셜 로그인(OAuth2 · JWT)·S3 업로드를 서버와 화면 양쪽에서 구현',
+        '산악 예보는 산 153곳을 묶어 Redis(12시간)에 두고 지도는 Redis만 읽게 해 외부 예보 API를 기다리지 않게 함 (최종 코드는 자동 갱신 꺼짐)',
+        '글 정보는 MySQL, 경로 구간(GeoJSON)은 MongoDB에 두고 postId로 이어 글마다 등산 경로를 지도 위에 그림',
       ],
       en: [
-        'Set up the initial structure of both backend and frontend repositories (Spring Boot; React routes, Redux, dev proxy) and managed server configuration and build files',
-        'Backend and frontend for the map (mountain search · mountain forecast · trails), curation posts, social login (OAuth2 · JWT) and S3 upload (Spring Boot · React)',
-        'Forecasts for 153 mountains collected in batches and kept in Redis (12-hour TTL); the map’s forecast API reads only from Redis (the automatic refresh trigger is off in the final code)',
-        'Curation posts keep post metadata in MySQL and route segments (GeoJSON coordinates) in MongoDB, linked by postId and drawn as a route on the map',
+        'Set up the initial structure of both repositories and the server configuration so the four of us started on the same skeleton, and built the map, curation posts, social login (OAuth2 · JWT) and S3 upload on both server and screen',
+        'Kept forecasts for 153 mountains in Redis (12 h) and had the map read only from Redis, so it never waits on the external forecast API (the automatic refresh is off in the final code)',
+        'Post metadata in MySQL and route segments (GeoJSON) in MongoDB, linked by postId, so each post draws its hiking route on the map',
       ],
     },
   },
@@ -751,8 +858,9 @@ export interface ProjectStatusEntry {
 }
 
 export const projectStatus: Record<string, ProjectStatusEntry> = {
-  // 2026-10-01 운영 API 응답 확인, 원스토어 등록(위 apps.pawloop)
-  pawloop: { status: 'live' },
+  // 원스토어 출시(2026-09)는 했지만, 2026-11-05 부터 운영 서버를 작업·시연·심사 때만 켜서 "운영 중"이 아니다.
+  // 지금은 App Store 출시를 준비 중이다. 서버를 상시로 다시 켜면 'live'로 되돌린다(위 apps.pawloop.status도 같이).
+  pawloop: { status: 'preparing', note: { ko: 'App Store', en: 'App Store' } },
   'baro-farm': { status: 'completed' },
   // 원스토어 리스팅은 남아 있으나 운영 API가 내려가 있다(위 apps['heat-trip'].status와 같은 사실)
   'heat-trip': { status: 'ended' },

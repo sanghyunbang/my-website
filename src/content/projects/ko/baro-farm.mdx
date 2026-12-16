@@ -18,7 +18,7 @@ summary: 생산자와 소비자를 직접 잇는 농수산물 커머스를 Sprin
 role: 백엔드(5인 팀) — 회원·인증 서비스, Gateway 인증·인가 필터, OPA 정책·번들 서비스, 사용자·판매자 상태 전파
 period: 2025.11.29–2026.01.27 팀 프로젝트(세미·파이널) · 2026.02 모듈 정리(팀 레포 main) · 2026.03 개인 브랜치(미병합)
 tech: [Spring Cloud Gateway, Spring Security · JWT, OPA (Rego), Kafka, Redis, Resilience4j, Java 21 · Spring Boot 3.5, OAuth2 (Kakao · Naver), OpenFeign, JPA, MySQL]
-highlight: 토큰에는 굵은 권한만 두고, 정지·탈퇴·판매자 승인 같은 상태 변경은 Kafka → 정책 번들 서비스 → OPA 폴링으로 인가 데이터에 반영하는 구조를 설계·구현
+highlight: "권한이 바뀐 사용자를 토큰 만료 전에 막기 위해, 토큰에는 굵은 권한만 두고 정지·탈퇴·판매자 승인은 Kafka → 정책 번들 서비스 → OPA 폴링으로 인가 데이터에 반영하는 구조를 설계·구현"
 order: 3
 cover: /img/projects/baro-farm/architecture.svg
 coverWidth: 1200
