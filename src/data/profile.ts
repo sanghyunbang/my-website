@@ -146,7 +146,7 @@ export const positioning = {
       title: { ko: 'LLM 기능에 안전장치를', en: 'Guardrails for LLM features' },
       line: { ko: '지어낸 값과 비용 폭주를 막습니다.', en: 'I keep made-up values and runaway costs out.' },
       evidence: [
-        { label: { ko: 'SCOUT: 근거 검증과 비용 상한', en: 'SCOUT: evidence checks and cost caps' }, href: '/projects/scout#star-evidence' },
+        { label: { ko: 'SCOUT: LLM 제안의 근거 검증', en: 'SCOUT: evidence checks on LLM proposals' }, href: '/projects/scout#star-evidence' },
         { label: { ko: 'HeatTrip: 정해 둔 분류 안에서만 고르는 LLM', en: 'HeatTrip: an LLM that only picks fixed categories' }, href: '/projects/heat-trip#star-llm' },
         { label: { ko: 'Pawloop: AI 요약의 숫자 검사', en: 'Pawloop: number checks on AI summaries' }, href: '/projects/pawloop#star-ai' },
       ],
@@ -712,8 +712,8 @@ export const resumeProjects: ResumeProject[] = [
     // 2026-12-16 결과 중심으로. 근거: 비공개 scout-server 의 LlmGateway · LlmBudget · LlmRunStore(ADR 0076), AdvisorProposalSubmitter(ADR 0040)
     //   — career-vault essays/project-entries.md 4절. "입력값은 승인 관문을 통과해야만 바뀐다"는 예외(자동 반영 · 기동 때 이관)가 있어 쓰지 않는다.
     summary: {
-      ko: '공개 가치평가 방법론(DCF와 몬테카를로)으로 적정가치 범위를 계산하는 서비스입니다. LLM 기능을 늘려도 쓰임별 하루와 월 비용 상한을 넘지 않고 모든 호출이 기록되며, 근거가 입력 자료에 없는 LLM 제안은 반영 전에 걸러 적정가치가 오염되지 않게 했습니다. 순수 Kotlin 엔진 위에 Spring Boot API와 Flutter 앱을 올렸습니다. 사업화를 준비 중인 비공개 프로젝트라 소스는 공개하지 않습니다.',
-      en: 'A valuation service that estimates a fair-value range with public valuation methods (DCF and Monte Carlo). LLM features stay within per-use daily and monthly cost caps with every call logged, and LLM proposals whose evidence is not in the input data are filtered out before they are applied, so the valuation is not contaminated. A Spring Boot API and a Flutter app sit on a pure Kotlin engine. A private project being prepared as a business; the source is not public.',
+      ko: '공개 가치평가 방법론(DCF와 몬테카를로)으로 적정가치 범위를 계산하는 서비스입니다. 근거가 입력 자료에 없는 LLM 제안은 반영 전에 걸러 적정가치가 오염되지 않게 했고, LLM 호출을 비용 상한과 호출 기록이 있는 게이트웨이로 모으고 있습니다. 순수 Kotlin 엔진 위에 Spring Boot API와 Flutter 앱을 올렸습니다. 사업화를 준비 중인 비공개 프로젝트라 소스는 공개하지 않습니다.',
+      en: 'A valuation service that estimates a fair-value range with public valuation methods (DCF and Monte Carlo). LLM proposals whose evidence is not in the input data are filtered out before they are applied, so the valuation is not contaminated, and LLM calls are being moved onto a gateway with cost caps and a call log. A Spring Boot API and a Flutter app sit on a pure Kotlin engine. A private project being prepared as a business; the source is not public.',
     },
     disclaimer: { ko: '투자 자문이 아닙니다.', en: 'Not investment advice.' },
   },

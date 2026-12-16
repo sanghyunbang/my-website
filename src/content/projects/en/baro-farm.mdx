@@ -21,12 +21,12 @@ period: "November 2025 to January 2026 team project, team repository cleanup in 
 tech: [Java 21, Spring Boot 3.5, Spring Cloud Gateway, Spring Security, JWT, OAuth2, OPA, Kafka, Redis, Resilience4j, OpenFeign, JPA, MySQL]
 highlight: "To stop users whose rights changed before their tokens expire, kept only coarse roles in tokens and built a path that carries suspensions, withdrawals and seller approvals into OPA's decision data as events."
 order: 3
-cover: /img/projects/baro-farm/architecture.en.svg
-coverWidth: 1200
-coverHeight: 675
-coverAlt: "BARO FARM system diagram — gold marks my part: the gateway's auth filters, the OPA server and policy bundle service, auth-service and the seller part of seller-service; grey marks teammates' services and platform"
-coverCaption: As of the final presentation (commit 78eaa987) · gold = my part
-ogImage: /img/projects/baro-farm/og.jpg
+cover: /img/projects/baro-farm/cover.jpg
+coverWidth: 1600
+coverHeight: 900
+coverAlt: "Fresh vegetables piled on a market stall"
+coverCaption: "Photo: Shelley Pauls on Unsplash"
+ogImage: /img/projects/baro-farm/cover.jpg
 metrics:
   - value: "84"
     label: Path rules by service and role
@@ -72,6 +72,15 @@ star:
     more: "/blog/baro-farm-opa-fail-closed"
 ---
 import Figure from '../../../components/Figure.astro';
+
+## System overview
+
+<Figure
+  src="/img/projects/baro-farm/architecture.en.svg"
+  width={1200}
+  height={675}
+  alt="BARO FARM system diagram — gold marks my part: the gateway's auth filters, the OPA server and policy bundle service, auth-service and the seller part of seller-service; grey marks teammates' services and platform"
+/>
 
 ## On the team
 Teammates owned ordering and payments, inventory, settlement, AI recommendation and search, and the deployment infrastructure. While owning the auth boundary, I learned the Kubernetes infrastructure and load testing (k6) from teammates and fixed my own services' deployment settings myself.

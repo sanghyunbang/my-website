@@ -21,12 +21,12 @@ period: "2025년 11월부터 2026년 1월까지 팀 프로젝트, 2026년 2월 �
 tech: [Java 21, Spring Boot 3.5, Spring Cloud Gateway, Spring Security, JWT, OAuth2, OPA, Kafka, Redis, Resilience4j, OpenFeign, JPA, MySQL]
 highlight: "권한이 바뀐 사용자를 토큰이 만료되기 전에 막도록, 토큰에는 굵은 권한만 두고 정지와 탈퇴, 판매자 승인은 이벤트로 OPA의 판단 자료에 반영하는 길을 만들었습니다."
 order: 3
-cover: /img/projects/baro-farm/architecture.svg
-coverWidth: 1200
-coverHeight: 675
-coverAlt: "BARO FARM 시스템 구성도 — 금색이 맡은 부분: API Gateway의 인증, 인가 필터, OPA 서버와 정책 번들 서비스, auth-service, seller-service의 판매자 부분. 회색은 팀원이 맡은 서비스와 플랫폼"
-coverCaption: 발표 시점(커밋 78eaa987) 구성 · 금색 = 맡은 부분
-ogImage: /img/projects/baro-farm/og.jpg
+cover: /img/projects/baro-farm/cover.jpg
+coverWidth: 1600
+coverHeight: 900
+coverAlt: "시장 가판대에 쌓인 신선한 채소"
+coverCaption: "사진: Shelley Pauls, Unsplash"
+ogImage: /img/projects/baro-farm/cover.jpg
 metrics:
   - value: "84"
     label: 서비스와 역할별 경로 규칙
@@ -72,6 +72,15 @@ star:
     more: "/blog/baro-farm-opa-fail-closed"
 ---
 import Figure from '../../../components/Figure.astro';
+
+## 시스템 구성
+
+<Figure
+  src="/img/projects/baro-farm/architecture.svg"
+  width={1200}
+  height={675}
+  alt="BARO FARM 시스템 구성도 — 금색이 맡은 부분: API Gateway의 인증, 인가 필터, OPA 서버와 정책 번들 서비스, auth-service, seller-service의 판매자 부분. 회색은 팀원이 맡은 서비스와 플랫폼"
+/>
 
 ## 팀에서
 주문과 결제, 재고, 정산, AI 추천과 검색, 배포 인프라는 팀원들이 맡았습니다. 저는 로그인과 권한을 맡으면서, 처음 다뤄 본 쿠버네티스 인프라와 부하 시험(k6)을 팀원들에게 배워 가며 제 서비스의 배포 설정을 직접 고쳤습니다.

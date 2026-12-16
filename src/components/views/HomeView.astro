@@ -136,7 +136,7 @@ const sectionLabel = (key: string) => `${String(sections.indexOf(key) + 1).padSt
       </div>
       <div class="mt-8 grid gap-5 sm:grid-cols-2">
         {recent.map((p, i) => (
-          <PostCard title={p.data.title} slug={p.id} description={p.data.description} date={p.data.date} tags={p.data.tags} index={i} />
+          <PostCard title={p.data.title} slug={p.id} description={p.data.description} date={p.data.date} series={p.data.series} tags={p.data.tags} index={i} />
         ))}
       </div>
     </section>

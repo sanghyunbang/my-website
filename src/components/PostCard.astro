@@ -1,4 +1,10 @@
 ---
+/**
+ * 블로그 글 카드. 2026-12-16: 색 그라데이션과 </> 장식을 걷고 글자 위주로 바꿨다.
+ * 위에 프로젝트 이름, 굵은 주제, 작은 부제, 요약, 날짜 순.
+ */
+import { groupOfSeries, splitTitle } from '../lib/series';
+
 interface Props {
   title: string;
   slug: string;
@@ -10,57 +16,26 @@ interface Props {
   cover?: string;
   index?: number;
 }
-const { title, slug, description, date, tags = [], cover, index = 0 } = Astro.props;
+const { title, slug, description, date, series, cover } = Astro.props;
 const dateStr = date.toISOString().slice(0, 10).replace(/-/g, '. ');
-const category = tags[0] ?? 'Post';
-
-const gradients = [
-  'from-blue-500 via-indigo-500 to-violet-600',
-  'from-sky-500 via-cyan-500 to-teal-500',
-  'from-violet-500 via-purple-500 to-fuchsia-600',
-  'from-rose-500 via-orange-500 to-amber-500',
-];
-const grad = gradients[index % gradients.length];
+const group = groupOfSeries(series);
+const [main, sub] = splitTitle(title);
 ---
 
 <a
   href={`/blog/${slug}`}
-  class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_-12px_rgba(0,0,0,0.18)]"
+  class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-colors duration-200 hover:border-line-strong"
 >
-  {/* thumbnail */}
-  <div class="relative aspect-[16/10] overflow-hidden border-b border-line">
-    {cover ? (
-      <img
-        src={cover}
-        alt={title}
-        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        loading="lazy"
-      />
-    ) : (
-      <div
-        class:list={[
-          'flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br transition-transform duration-500 group-hover:scale-105',
-          grad,
-        ]}
-      >
-        <span class="font-mono text-3xl text-white/90">&lt;/&gt;</span>
-        <span class="rounded-full bg-white/20 px-3 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
-          {category}
-        </span>
-      </div>
-    )}
-  </div>
-
-  {/* body */}
+  {cover && (
+    <div class="aspect-[16/10] overflow-hidden border-b border-line">
+      <img src={cover} alt={title} class="h-full w-full object-cover" loading="lazy" />
+    </div>
+  )}
   <div class="flex flex-1 flex-col p-5">
-    <h3 class="text-base font-bold leading-snug text-ink transition-colors group-hover:text-accent-ink">
-      {title}
-    </h3>
-    <p class="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-muted">
-      {description}
-    </p>
-    <p class="mt-4 font-mono text-xs text-muted">
-      {dateStr} · {category}
-    </p>
+    <p class="font-mono text-xs text-accent-ink">{group.label}</p>
+    <h3 class="mt-2 text-base font-bold leading-snug text-ink transition-colors group-hover:text-accent-ink">{main}</h3>
+    {sub && <p class="mt-1 text-sm leading-snug text-ink-soft">{sub}</p>}
+    <p class="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">{description}</p>
+    <p class="mt-4 font-mono text-xs text-muted">{dateStr}</p>
   </div>
 </a>

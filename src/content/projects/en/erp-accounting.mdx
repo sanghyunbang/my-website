@@ -11,11 +11,12 @@ period: "July 2026 to now, preparing for release"
 tech: [Vue 3, TypeScript, Node.js, Sequelize, MariaDB, Playwright, Claude Code]
 highlight: "Scoped an accounting module that had no groundwork, and made “done” checkable with specs and tests."
 order: 0
-cover: /img/projects/erp-accounting/architecture.en.svg
-coverWidth: 1200
-coverHeight: 700
-coverAlt: "ERP accounting module system overview: the screens call the accounting API, which builds ledger figures from posted entries in MariaDB. On the right is the verification flow from specs and checks to tests and the user guide."
-ogImage: /img/projects/erp-accounting/og.jpg
+cover: /img/projects/erp-accounting/cover.jpg
+coverWidth: 1600
+coverHeight: 900
+coverAlt: "A calculator on an old ledger full of figures"
+coverCaption: "Photo: Joachim Schnürle on Unsplash. Company screens are not shown"
+ogImage: /img/projects/erp-accounting/cover.jpg
 links: []
 star:
   - id: ledger
@@ -68,6 +69,16 @@ star:
     r: "Changing one semantic token changes every screen that uses it, and a later adoption is narrowed down to renaming tokens."
     more: "/blog/erp-design-tokens"
 ---
+import Figure from '../../../components/Figure.astro';
+
+## System overview
+
+<Figure
+  src="/img/projects/erp-accounting/architecture.en.svg"
+  width={1200}
+  height={700}
+  alt="ERP accounting module system overview: the screens call the accounting API, which builds ledger figures from posted entries in MariaDB. On the right is the verification flow from specs and checks to tests and the user guide."
+/>
 
 ## What I can bring to your team
 - I scope work that starts from nothing. I decided what to build by using the products on the market myself.

@@ -8,21 +8,23 @@ title: SCOUT
 summary: "주식의 적정가치를 한 숫자가 아니라 범위로 보여 주는 서비스입니다. 다모다란식 현금흐름 할인(DCF)에 몬테카를로 시뮬레이션을 더해, 가정이 흔들릴 때 가치가 어디까지 움직이는지 보여 줍니다. 혼자 만들고 있고 아직 출시 전입니다. 사업으로 준비하고 있어 소스와 모델 값은 공개하지 않습니다."
 role: "1인 개발. 기획, 계산 엔진, 서버, 앱, 운영 화면"
 tech: [Kotlin, Spring Boot, PostgreSQL, Flyway, Testcontainers, Flutter, React, Next.js]
-highlight: "LLM 기능을 늘려도 쓰임마다 비용 상한과 호출 기록을 두고, 근거가 입력 자료에 없는 LLM 제안은 반영 전에 걸러 적정가치가 흔들리지 않게 했습니다."
+highlight: "근거가 입력 자료에 없는 LLM 제안은 반영 전에 걸러 적정가치가 흔들리지 않게 했고, 같은 입력이면 어느 화면에서도 같은 계산이 나오게 엔진을 한 모듈에 두었습니다."
 order: 2
-cover: /img/projects/scout/architecture.svg
-coverWidth: 1200
-coverHeight: 700
-coverAlt: "SCOUT 시스템 구조도: 앱, 웹, 콘솔 → Spring Boot API → Kotlin 엔진, PostgreSQL, 입력값은 승인 관문을 거쳐 반영"
-ogImage: /img/projects/scout/og.jpg
+cover: /img/projects/scout/cover.jpg
+coverWidth: 1600
+coverHeight: 900
+coverAlt: "SCOUT 앱 화면 셋: 홈, 종목 리포트, 매수 전 멈춤 질문. 종목명과 값은 가렸습니다"
+coverCaption: "2026년 10월 1일 앱 화면, 종목명과 값은 가림"
+ogImage: /img/projects/scout/cover.jpg
 links: []
 star:
   - id: gateway
-    title: "LLM 비용이 통제되게"
-    s: "LLM 기능이 늘수록 비용이 어디서 나가는지 알기 어려워집니다."
-    t: "기능을 늘려도 비용이 상한을 넘지 않아야 했습니다."
-    a: "AI 호출을 게이트웨이로 모으고, 쓰임마다 하루와 한 달 비용 상한과 호출 기록을 두었습니다. 상한이 없는 쓰임은 부르지 않습니다."
-    r: "비용이 상한 안에 묶이고, 어디에 얼마를 썼는지 추적됩니다."
+    title: "LLM 호출을 한 길로 모으기"
+    s: "LLM을 부르는 기능마다 기록과 비용 상한을 따로 지어, 막는 방식이 셋으로 갈려 있었습니다."
+    t: "새 LLM 기능은 처음부터 같은 기록과 비용 상한 위에서 시작해야 했습니다."
+    a: "호출이 지나는 게이트웨이를 두고, 쓰임마다 하루와 한 달 상한을 원장의 합으로 재게 했습니다."
+    r: "새 기능은 이 길에서 기록과 상한을 갖고 시작합니다. 먼저 있던 세 기능은 아직 옮기지 않았습니다."
+    more: "/blog/scout-llm-gateway"
   - id: evidence
     title: "근거 없는 제안이 적정가치에 닿지 않게"
     s: "LLM이 공시 수치를 읽고 계산 가정을 바꾸자는 초안을 근거와 함께 냅니다."
@@ -38,11 +40,12 @@ star:
     r: "모든 화면이 같은 엔진의 계산을 쓰고, 같은 입력이면 같은 결과가 나옵니다."
     more: "/blog/scout-pure-engine"
   - id: discipline
-    title: "충동 매수를 한 번 더 멈추게"
-    s: "가격이 오를 때 서둘러 사는 실수가 잦습니다."
-    t: "사기 직전에 한 번 더 점검하게 해야 했습니다."
-    a: "적정가치를 범위로 보여 주고, 적정가보다 비싸게 사려는 순간 멈춤 질문과 체크리스트를 띄우며, 결정을 기록으로 남겼습니다."
-    r: "매수 결정마다 점검과 기록이 남아 나중에 돌아볼 수 있습니다."
+    title: "충동 매수 앞에서 한 번 멈추게"
+    s: "매수 직전의 점검이 필요했지만, 앱이 사라 말라를 말하면 자문 규제에 닿을 수 있었습니다."
+    t: "진행을 막지 않으면서 한 번 멈추게 하고, 결정은 사용자 자신의 규칙으로 남겨야 했습니다."
+    a: "적정가보다 비쌀 때 멈춤 질문 셋을 띄우고, 규칙을 어기고 진행하면 이유를 받아 위반으로 남겼습니다."
+    r: "점검 결과와 기다리지 않은 체결까지 서버에 남고, 점수는 수익률이 아니라 규칙 이행으로 셉니다."
+    more: "/blog/scout-buy-pause"
 ---
 import Figure from '../../../components/Figure.astro';
 
@@ -51,7 +54,7 @@ import Gallery from '../../../components/Gallery.astro';
 ## 앱 화면
 
 <Gallery
-  caption="로컬 시드 DB로 띄운 앱(Flutter 웹 빌드). 종목명, 가격, 적정가, 괴리율, 시나리오 설명은 가렸습니다"
+  caption="2026년 10월 1일 화면. 로컬 시드 DB로 띄운 앱(Flutter 웹 빌드). 종목명, 가격, 적정가, 괴리율, 시나리오 설명은 가렸습니다"
   cols={3}
   ratio="739/1600"
   frameBg="#0d1210"
@@ -61,6 +64,15 @@ import Gallery from '../../../components/Gallery.astro';
     { src: '/img/projects/scout/app-report.webp', alt: '종목 리포트(PRO, 간단 모드). 약세에서 강세까지 이어지는 시나리오 사다리에서 시나리오를 고른다.', caption: '2, 종목 리포트', width: 872, height: 1600 },
     { src: '/img/projects/scout/app-fomo-intervention.webp', alt: '매수 검토. 판단 가격이 적정가보다 높은 종목을 사려고 하면 “잠깐, 멈춰볼까요?”가 뜨고, 조급함, 적정가 초과, 남의 속도를 묻는 세 가지 자기 점검 질문이 나온다.', caption: '3, 매수 검토', width: 739, height: 1600 },
   ]}
+/>
+
+## 시스템 구성
+
+<Figure
+  src="/img/projects/scout/architecture.svg"
+  width={1200}
+  height={700}
+  alt="SCOUT 시스템 구조도: 앱, 웹, 콘솔 → Spring Boot API → Kotlin 엔진, PostgreSQL, 입력값은 승인 관문을 거쳐 반영"
 />
 
 ## 운영 콘솔

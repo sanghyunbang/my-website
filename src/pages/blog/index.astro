@@ -2,19 +2,26 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
 import { getPublishedPosts } from '../../lib/content';
+import { groupOfSeries, SERIES_ORDER } from '../../lib/series';
 
 // draft는 제외. 공개 글이 0편이면 빈 상태를 보여 주고 noindex (사이트맵에서도 빠진다: astro.config.mjs)
-const posts = await getPublishedPosts();
+// 2026-12-16: 필터는 글마다 붙은 태그가 아니라 프로젝트(시리즈) 단위. 날짜가 같으면 프로젝트, 시리즈 순서대로
+const rank = (k: string) => SERIES_ORDER.indexOf(k);
+const posts = (await getPublishedPosts()).sort(
+  (a, b) =>
+    b.data.date.getTime() - a.data.date.getTime() ||
+    rank(groupOfSeries(a.data.series).key) - rank(groupOfSeries(b.data.series).key) ||
+    (a.data.seriesOrder ?? 99) - (b.data.seriesOrder ?? 99)
+);
 
-const counts = new Map<string, number>();
+const counts = new Map<string, { label: string; count: number }>();
 for (const p of posts) {
-  for (const t of p.data.tags) counts.set(t, (counts.get(t) ?? 0) + 1);
+  const g = groupOfSeries(p.data.series);
+  counts.set(g.key, { label: g.label, count: (counts.get(g.key)?.count ?? 0) + 1 });
 }
 const filters = [
   { key: 'all', label: '전체', count: posts.length },
-  ...[...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([label, count]) => ({ key: label, label, count })),
+  ...SERIES_ORDER.filter((k) => counts.has(k)).map((k) => ({ key: k, ...counts.get(k)! })),
 ];
 ---
 
@@ -50,15 +57,16 @@ const filters = [
 
   <section
     id="post-grid"
-    class="grid grid-cols-1 gap-6 pb-4 sm:grid-cols-2 lg:grid-cols-3"
+    class="grid scroll-mt-28 grid-cols-1 gap-6 pb-4 sm:grid-cols-2 lg:grid-cols-3"
   >
     {posts.map((p, i) => (
-      <div class="post-item" data-tags={p.data.tags.join('|')}>
+      <div class="post-item" data-series={groupOfSeries(p.data.series).key}>
         <PostCard
           title={p.data.title}
           slug={p.id}
           description={p.data.description}
           date={p.data.date}
+          series={p.data.series}
           tags={p.data.tags}
           index={i}
         />
@@ -81,7 +89,8 @@ const filters = [
     border-color: transparent;
     color: #fff;
   }
-  .pager-btn {
+  /* 쪽 번호 버튼은 스크립트가 만들어서 이 컴포넌트의 스코프 속성이 붙지 않는다. :global로 걸어야 스타일이 닿는다 */
+  #pager :global(.pager-btn) {
     min-width: 2.25rem;
     height: 2.25rem;
     display: inline-flex;
@@ -91,16 +100,17 @@ const filters = [
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-ink-soft);
+    cursor: pointer;
     transition: background 0.15s, color 0.15s;
   }
-  .pager-btn:hover:not(:disabled) {
+  #pager :global(.pager-btn:hover:not(:disabled)) {
     background: rgba(0, 0, 0, 0.05);
   }
-  .pager-btn[data-current='true'] {
+  #pager :global(.pager-btn[data-current='true']) {
     background: var(--color-accent);
     color: #fff;
   }
-  .pager-btn:disabled {
+  #pager :global(.pager-btn:disabled) {
     opacity: 0.35;
     cursor: default;
   }
@@ -117,7 +127,7 @@ const filters = [
   let page = 1;
 
   const matches = (item: HTMLElement) =>
-    filter === 'all' || (item.dataset.tags ?? '').split('|').includes(filter);
+    filter === 'all' || item.dataset.series === filter;
 
   function render() {
     const visible = items.filter(matches);
@@ -144,12 +154,15 @@ const filters = [
       b.className = 'pager-btn';
       b.textContent = label;
       if (opts.disabled) b.disabled = true;
-      if (opts.current) b.setAttribute('data-current', 'true');
+      if (opts.current) {
+        b.setAttribute('data-current', 'true');
+        b.setAttribute('aria-current', 'page');
+      }
       if (opts.page && !opts.disabled && !opts.current)
         b.addEventListener('click', () => {
           page = opts.page!;
           render();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          document.getElementById('post-grid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       return b;
     };

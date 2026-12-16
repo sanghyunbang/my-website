@@ -8,21 +8,23 @@ title: SCOUT
 summary: "A service that shows a stock's fair value as a range, not a single number. It adds Monte Carlo simulation to a Damodaran-style discounted cash flow (DCF) model to show how far the value moves when the assumptions shift. I am building it alone and it has not launched. It is being prepared as a business, so the source code and model values are not public."
 role: "Solo. Planning, valuation engine, server, app, admin screens"
 tech: [Kotlin, Spring Boot, PostgreSQL, Flyway, Testcontainers, Flutter, React, Next.js]
-highlight: "LLM costs are capped per use with a call log as features grow, and LLM proposals whose evidence is not in the input data are filtered out before they can touch the valuation."
+highlight: "LLM proposals whose evidence is not in the input data are filtered out before they can touch the valuation, and the math lives in one engine module so every screen gets the same result."
 order: 2
-cover: /img/projects/scout/architecture.svg
-coverWidth: 1200
-coverHeight: 700
-coverAlt: "SCOUT system diagram (labels in Korean): app, web and console → Spring Boot API → Kotlin engine and PostgreSQL; model inputs change only through the approval gate"
-ogImage: /img/projects/scout/og.jpg
+cover: /img/projects/scout/cover.jpg
+coverWidth: 1600
+coverHeight: 900
+coverAlt: "Three SCOUT app screens: home, stock report and the pause before buying. Stock names and values are masked"
+coverCaption: "App screens as of 1 October 2026, stock names and values masked"
+ogImage: /img/projects/scout/cover.jpg
 links: []
 star:
   - id: gateway
-    title: "LLM spending under control"
-    s: "As LLM features grow, it gets hard to see where the money goes."
-    t: "Spending had to stay under caps as features grew."
-    a: "AI calls are routed through a gateway with daily and monthly cost caps per use and a call log. A use without a cap is never called."
-    r: "Spending stays under the caps, and what was spent where is traceable."
+    title: "One path for LLM calls"
+    s: "Each feature that called an LLM had built its own logging and cost cap, so spend was limited in three different ways."
+    t: "New LLM features had to start on the same logging and cost caps from day one."
+    a: "I put a gateway in the path of calls, and each use's daily and monthly cap is measured as a sum over the call ledger."
+    r: "New features start on this path with logging and caps. The three older features have not been moved yet."
+    more: "/blog/scout-llm-gateway"
   - id: evidence
     title: "LLM proposals without evidence never reach the valuation"
     s: "An LLM reads figures from filings and drafts changes to valuation assumptions, with evidence."
@@ -38,11 +40,12 @@ star:
     r: "Every screen uses the same engine, and the same input gives the same result."
     more: "/blog/scout-pure-engine"
   - id: discipline
-    title: "One more pause before an impulse buy"
-    s: "Rushing to buy as the price rises is a common mistake."
-    t: "A final check was needed right before buying."
-    a: "Fair value is shown as a range; buying above it brings up a pause question and a checklist, and the decision is recorded."
-    r: "Every buy decision leaves a check and a record to look back on."
+    title: "One pause before an impulse buy"
+    s: "A check right before buying was needed, but an app that says buy or don't buy can run into advisory regulation."
+    t: "It had to make the user pause once without blocking them, and keep the decision as the user's own rule."
+    a: "When the price is above fair value, three pause questions appear, and going ahead against your own rule asks for a reason and records a violation."
+    r: "Check results, including trades made without waiting, are stored on the server, and the score counts rule-keeping, not returns."
+    more: "/blog/scout-buy-pause"
 ---
 import Figure from '../../../components/Figure.astro';
 
@@ -51,7 +54,7 @@ import Gallery from '../../../components/Gallery.astro';
 ## App screens
 
 <Gallery
-  caption="App run against a local seeded database (Flutter web build, Korean UI). Stock names, prices, fair values, gaps and scenario theses are masked"
+  caption="Screens as of 1 October 2026. App run against a local seeded database (Flutter web build, Korean UI). Stock names, prices, fair values, gaps and scenario theses are masked"
   cols={3}
   ratio="739/1600"
   frameBg="#0d1210"
@@ -61,6 +64,15 @@ import Gallery from '../../../components/Gallery.astro';
     { src: '/img/projects/scout/app-report.webp', alt: 'Stock report (PRO, simple mode): pick a scenario on a bear-to-bull ladder.', caption: '2, Stock report', width: 872, height: 1600 },
     { src: '/img/projects/scout/app-fomo-intervention.webp', alt: 'Buy review: when the price is above fair value, the app pauses the user with three self-check questions about urgency, paying above fair value and following others’ pace.', caption: '3, Buy review', width: 739, height: 1600 },
   ]}
+/>
+
+## System overview
+
+<Figure
+  src="/img/projects/scout/architecture.svg"
+  width={1200}
+  height={700}
+  alt="SCOUT system diagram (labels in Korean): app, web and console → Spring Boot API → Kotlin engine and PostgreSQL; model inputs change only through the approval gate"
 />
 
 ## Operations console
