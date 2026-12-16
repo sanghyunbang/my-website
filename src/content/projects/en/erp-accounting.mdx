@@ -1,5 +1,6 @@
 ---
 # 회사 프로젝트(레이시스, 2026-12-16 추가). 회사 코드는 비공개라 저장소 링크가 없다. 사실은 본인 말(2026-12-13 · 12-16)과 지원서 프로젝트 칸(career-vault essays/project-entries.md 1절).
+# 2026-12-16 회사 에이전트 답(본인이 건넴)으로 더 확인: 교착 #126(커밋 8e39afae6, 실제 MariaDB 재현, 120회 중 117회 → 0회), 돈 흐름 시험 M1–M17, 안내서 영상은 Playwright 실행 + drift 비교 + 안내서 봇(훅 아님).
 # 2026-12-16 회사 작업 폴더의 명세 저장소 · AGENTS.md · CLAUDE.local.md(본인이 건넴)로 확인: 기능 명세 50개, 요구·AC·테스트 맞대기 도구, 지휘 세션 + 개발 레인 셋 + 이슈 전담 봇 + 밤 점검, 결정 번호 D235까지. 회사·제품 이름과 내부 경로는 싣지 않는다.
 # 공개 사이트라 쓰지 않는 것: 출시 일정, 고객·내부 이름, 회사 화면 캡처, 회사 체계에 대한 평가, 출처가 확인되지 않은 교착 숫자.
 kind: case
@@ -13,7 +14,7 @@ order: 0
 cover: /img/projects/erp-accounting/flow.en.svg
 coverWidth: 1200
 coverHeight: 675
-coverAlt: "How the module was built: product research → requirements and user flows → specs (FR/NFR, MUST/MUST NOT) → tests (unit, DB integration, Playwright E2E) → how-to videos → release prep, on a workflow of parallel agents, a twice-daily issue bot and a design system."
+coverAlt: "How the module was built: product research → requirements and user flows → specs (FR/NFR, MUST/MUST NOT) → tests (unit, DB integration, Playwright E2E) → how-to videos → release prep, on a workflow of one conductor and three lanes, an issue-and-board bot and nightly checks."
 links: []
 star:
   - id: scope
@@ -28,18 +29,30 @@ star:
     t: "Requirements had to become something testable."
     a: "I rewrote the requirements as 50 feature specs, each with FR/NFR numbers, MUST / MUST NOT sentences and acceptance criteria, and built a tool that matches requirements, acceptance criteria and tests and automatically lists every criterion that has no test yet. User flows are checked with Playwright E2E."
     r: "What is verified and what is left is visible criterion by criterion."
+  - id: deadlock
+    title: "Concurrent posting across ledgers, without deadlocks"
+    s: "When several ledgers posted at the same moment, voucher numbering could deadlock on a real MariaDB."
+    t: "Concurrent posting must not fail even across different ledgers."
+    a: "I reproduced the gap-lock deadlock on a real MariaDB with a test that puts two ledgers' new date keys into the same index gap every round, and changed numbering so it no longer locks number rows that do not exist yet."
+    r: "Deadlocks went from 117 of 120 concurrent rounds to 0."
+  - id: moneyflow
+    title: "Money flows verified to the won, end to end"
+    s: "In accounting, a screen that loads is useless if the ledger or statements are off by a single won."
+    t: "Numbers had to be checked on real screens from entry through closing and carry-forward."
+    a: "Expected values are computed separately from the accounting rules and input amounts, and browser tests check that the trial balance, ledgers and statements match them to the won before and after entry, posting, correction, delete and restore, Excel upload, closing and carry-forward. Each test is also checked to fail when its expected value is made one won off."
+    r: "A change that breaks the numbers is caught at the real-screen level."
   - id: video
-    title: "How-to videos that stay current"
+    title: "Tests that double as how-to videos"
     s: "Questions about how to use it came often, and even I sometimes lost track of a flow."
-    t: "We needed guidance that stays right as screens change."
-    a: "Screens recorded while E2E tests run become how-to videos, rebuilt with agent skills and hooks when a screen changes."
-    r: "The how-to videos stay current as screens change."
+    t: "We needed guidance that stays right as screens change and never disagrees with real behavior."
+    a: "Each episode of the user guide runs in Playwright: a disposable DB is reset to its start state, the real screens are driven, and only episodes that pass are captioned into videos. When screens or the server are merged, the recorded baseline is compared with the current screens and only the changed episodes are re-recorded, run by a dedicated guide bot every weeknight."
+    r: "Every how-to video is the recording of a passing test, so no guidance disagrees with real behavior."
   - id: workflow
-    title: "A workflow that stays organized, even solo"
+    title: "Several AIs working as one team"
     s: "I own the module alone, from design to testing."
     t: "Work had to be split across several AI agents without losing track of decisions and progress."
-    a: "One conductor session that never implements, and three development lanes run by different AIs (Claude, Codex, Antigravity). Only a dedicated bot (Compass on Orca) edits GitHub issues and the board, sweeping commits and PRs twice a day, and an automated check runs every night. Decisions are numbered and recorded in one place."
-    r: "Even with several agents working at once, progress and some 230 decisions stay organized in one place."
+    a: "One conductor session that only assigns, reviews and merges, and three development lanes run by different AIs (Claude, Codex, Antigravity). Only a dedicated bot (Compass on Orca) edits GitHub issues and the board, and a nightly check runs unit tests, spec matching and real-DB tests and leaves a report for the morning. Decisions are numbered and recorded in one place."
+    r: "Even with several agents at once, progress and decisions stay in one place, and anything broken shows up the next morning."
   - id: design
     title: "One change, every screen"
     s: "As screens multiply, colors and components can drift from screen to screen."

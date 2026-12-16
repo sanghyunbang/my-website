@@ -136,8 +136,8 @@ export const positioning = {
       title: { ko: 'AI 에이전트와 일하는 체계', en: 'A working system with AI agents' },
       line: { ko: '반복 업무는 에이전트와 봇에 맡기고, 규칙과 검증은 직접 합니다.', en: 'Agents and bots take the repetitive work; I own the rules and the checks.' },
       evidence: [
-        { label: { ko: 'ERP 회계 모듈 · 이슈 정리 봇 · 병렬 에이전트', en: 'ERP accounting module · issue bot · parallel agents' }, href: '/projects/erp-accounting#star-workflow' },
-        { label: { ko: 'ERP 회계 모듈 · 설명 영상 자동 갱신', en: 'ERP accounting module · self-updating how-to videos' }, href: '/projects/erp-accounting#star-video' },
+        { label: { ko: 'ERP 회계 모듈 · 지휘 세션과 개발 레인 셋', en: 'ERP accounting module · a conductor and three lanes' }, href: '/projects/erp-accounting#star-workflow' },
+        { label: { ko: 'ERP 회계 모듈 · 시험이 곧 안내 영상', en: 'ERP accounting module · tests that double as how-to videos' }, href: '/projects/erp-accounting#star-video' },
         { label: { ko: 'project-system · 공개 Agent Skill', en: 'project-system · public Agent Skill' }, href: 'https://github.com/sanghyunbang/project-system' },
       ],
     },
@@ -156,6 +156,7 @@ export const positioning = {
       title: { ko: '데이터가 어긋나지 않게', en: 'Data that does not drift' },
       line: { ko: '동시 요청, 서비스 사이 이벤트, 배포 중에도 데이터를 지킵니다.', en: 'I protect data under concurrent requests, across services and during deploys.' },
       evidence: [
+        { label: { ko: 'ERP 회계 모듈 · 동시 확정 교착 해결', en: 'ERP accounting module · concurrent posting deadlock fixed' }, href: '/projects/erp-accounting#star-deadlock' },
         { label: { ko: 'Pawloop · 채팅 번호 원자 발급', en: 'Pawloop · atomic chat numbering' }, href: '/projects/pawloop#star-chat' },
         { label: { ko: 'BARO FARM · 탈퇴 이벤트 outbox', en: 'BARO FARM · withdrawal outbox' }, href: '/projects/baro-farm#star-outbox' },
         { label: { ko: 'Pawloop · 무중단 배포 0 / 1,108', en: 'Pawloop · zero-downtime deploys 0 / 1,108' }, href: '/projects/pawloop#star-deploy' },
@@ -315,15 +316,15 @@ export const experience: ExperienceItem[] = [
         '자사 ERP에 더할 회계 모듈(중소기업 K-GAAP 회계)을 설계부터 개발·테스트까지 혼자 맡아 출시 준비 중 · Vue 3, TypeScript, Node.js, MariaDB',
         '기존 회계 프로그램(WEHAGO · KcLep · 세무사랑 Pro 등)을 직접 써 보며 AI 에이전트와 기능을 뽑아 요구사항·사용자 흐름으로 정리하고, 사용자 흐름 단위로 개발',
         '요구사항을 FR·NFR과 MUST / MUST NOT 문장의 명세로 다시 써 시스템 단계에서 무엇을 시험할지 정하고, 사용자 흐름은 Playwright E2E로 자동 확인',
-        'E2E 때 녹화한 화면을 사용 설명 영상으로 쓰고, 화면이 바뀌면 에이전트 스킬·훅으로 다시 만들어 늘 최신으로 유지 · 기능 질의와 입력 자동 채움 AI 챗봇',
-        '디자인 시스템(한 곳 수정이 전 화면에 반영) · 문서·이슈 관리 체계를 세우고 하루 두 번 봇이 커밋·PR을 훑어 이슈를 정리(ORCA) · 코딩 에이전트 병렬 운영(Herdr)',
+        '사용 안내서를 Playwright로 실제로 돌려 시험과 영상을 함께 만들고, 화면이 바뀌면 바뀐 편만 다시 찍어 늘 최신으로 유지 · 기능 질의와 입력 자동 채움 AI 챗봇',
+        '디자인 토큰만 쓰게 하는 규칙을 테스트로 강제 · 지휘 세션과 개발 레인 셋으로 나눈 AI 에이전트 체계, 이슈·보드는 전담 봇(ORCA)이 정리 · 밤마다 자동 점검',
       ],
       en: [
         'Own an accounting module for our own ERP (small-business K-GAAP accounting) from design through development and testing, now preparing for release · Vue 3, TypeScript, Node.js, MariaDB',
         'Used existing accounting software (WEHAGO, KcLep, Semusarang Pro and others) myself to pull out the features with AI agents, organized them into requirements and user flows, and built by user flow',
         'Rewrote the requirements as specs with FR/NFR numbers and MUST / MUST NOT sentences to settle what to test at the system level; user flows are checked automatically with Playwright E2E',
-        'Screens recorded during E2E runs become how-to videos, rebuilt with agent skills and hooks when a screen changes so they stay current · an AI chatbot for feature questions and form filling',
-        'A design system (one change reaches every screen) · set up documentation and issue management, with a bot that reads commits and PRs twice a day and tidies the issues (ORCA) · coding agents run in parallel (Herdr)',
+        'The user guide runs in Playwright, so one run is both a test and a how-to video; when screens change, only the changed episodes are re-recorded · an AI chatbot for feature questions and form filling',
+        'A test enforces design-token-only styling · an AI agent system of one conductor and three development lanes, with a dedicated bot (ORCA) keeping issues and the board in order · automated checks every night',
       ],
     },
     blurb: {
